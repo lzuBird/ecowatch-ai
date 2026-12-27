@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="EcoWatch AI is an offline land cover classification and ecological monitoring lab for synthetic remote sensing data.">
+  <title>EcoWatch AI | Land cover observatory</title>
+  <style>/* BUILD:CSS */</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="head-inner">
+      <a class="brand" href="#explore"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>EcoWatch<span class="brand-ai">AI</span></a>
+      <div class="head-right">
+        <span class="head-context" data-i18n="headContext">Remote sensing lab</span>
+        <button class="language" id="lang" type="button" aria-label="Switch to Chinese">中文</button>
+        <button class="button secondary head-export" type="button" id="export-open"><span aria-hidden="true">↓</span> <span data-i18n="export">Export</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <div class="eyebrow"><span class="signal"></span><span>Synthetic Remote Sensing Data</span><span id="zh-synthetic" hidden>· 模拟遥感数据</span></div>
+        <h1 data-i18n="title">Land cover observatory</h1>
+        <p data-i18n="intro">Train a spatially validated model and track change across a simulated landscape.</p>
+      </div>
+      <div class="study" aria-label="Scene metadata">
+        <span data-i18n="study">SCENE GRID</span>
+        <strong>192 × 128 <small data-i18n="cells">cells</small></strong>
+        <span data-i18n="studyMeta">30 m resolution · Local grid</span>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Workspace views">
+      <a href="#explore" data-tab="explore" data-i18n="explore">Explore imagery</a>
+      <a href="#audit" data-tab="audit" data-i18n="audit">Model evaluation</a>
+      <a href="#change" data-tab="change" data-i18n="change">Change analysis</a>
+      <button class="mobile-settings button ghost" id="settings-jump" type="button" data-i18n="settingsShort">Settings</button>
+    </nav>
+    <section id="workspace" class="workspace" aria-busy="true">
+      <div class="views">
+        <section id="view-explore" class="view" aria-label="Explore imagery">
+          <article class="card map-card">
+            <div class="card-top">
+              <div><h2 data-i18n="mapTitle">Scene explorer</h2><p data-i18n="mapSub">Multispectral imagery and land cover</p></div>
+              <label class="sr-only" for="period" data-i18n="period">Period</label>
+              <select id="period"><option value="0" data-i18n="p1">T1 · Baseline</option><option value="1" data-i18n="p2">T2 · Follow-up</option></select>
+            </div>
+            <div class="map-toolbar" id="layer-groups">
+              <div class="segmented" aria-label="Layer presets">
+                <button type="button" data-layer="rgb" data-i18n="rgb">Natural color</button>
+                <button type="button" data-layer="false" data-i18n="false">False color</button>
+                <button type="button" data-layer="class" data-i18n="class">Land cover</button>
+              </div>
+              <label class="sr-only" for="layer" data-i18n="otherLayers">More layers</label>
+              <select id="layer">
+                <option value="" data-i18n="otherLayers">More layers</option>
+                <optgroup label="Spectral indices" data-i18n="indices">
+                  <option value="ndvi">NDVI</option><option value="ndwi">NDWI</option><option value="ndbi">NDBI</option>
+                </optgroup>
+                <optgroup label="Individual bands" data-i18n="individual">
+                  <option value="b0" data-i18n="blue">Blue</option><option value="b1" data-i18n="green">Green</option><option value="b2" data-i18n="red">Red</option>
+                  <option value="b3">NIR</option><option value="b4">SWIR</option>
+                </optgroup>
+                <option value="reference" data-i18n="reference">Synthetic reference</option>
+              </select>
+            </div>
+            <div class="map-box">
+              <canvas id="main-map" width="1152" height="768" tabindex="0" data-i18n="mapCanvas">Scene map. Use arrow keys to inspect a cell.</canvas>
+              <span class="map-tag" id="map-tag">T1 · Natural color</span>
+              <div class="north" aria-label="North">N<span></span></div>
+              <div class="scale"><span>0</span><i></i><span>900 m</span></div>
+            </div>
+            <div class="map-foot">
+              <div class="legend" id="main-legend"></div>
+              <p class="inspect" id="inspect" aria-live="polite"></p>
+            </div>
+          </article>
+          <div class="charts">
+            <article class="card chart-card">
+              <h2 data-i18n="areaTitle">Predicted land cover</h2><p class="muted" data-i18n="areaSub">Area by class · hectares</p>
+              <div id="area-bars" class="area-bars"></div>
+            </article>
+            <article class="card chart-card">
+              <div class="card-top compact"><div><h2 data-i18n="distTitle">Index distribution</h2><p class="muted" id="hist-formula"></p></div>
+              <label class="sr-only" for="hist-index" data-i18n="indices">Spectral indices</label>
+              <select id="hist-index"><option>NDVI</option><option>NDWI</option><option>NDBI</option></select></div>
+              <canvas id="histogram" width="720" height="260" role="img"></canvas>
+            </article>
+            <article class="card chart-card wide">
+              <h2 data-i18n="spectraTitle">Spectral profiles</h2><p class="muted" data-i18n="spectraSub">Mean simulated reflectance by predicted class</p>
+              <canvas id="spectra" width="1000" height="290" role="img"></canvas><div class="legend" id="spectra-legend"></div>
+            </article>
+            <details class="card details wide"><summary data-i18n="formulaTitle">Index formulas and valid ranges</summary><div id="formula-content"></div></details>
+          </div>
+        </section>
+
+        <section id="view-audit" class="view" aria-label="Model evaluation" hidden>
+          <div class="audit-head">
+            <div><span class="kicker" data-i18n="validation">SPATIAL VALIDATION</span><h2 data-i18n="heldOut">Held-out performance</h2><p class="muted" data-i18n="auditSub">Trained on T1. Evaluated on the same held-out locations in each period.</p></div>
+            <label class="sr-only" for="audit-period" data-i18n="period">Period</label>
+            <select id="audit-period"><option value="0" data-i18n="p1">T1 · Baseline</option><option value="1" data-i18n="p2">T2 · Follow-up</option></select>
+          </div>
+          <div class="stat-grid" id="metrics"></div>
+          <article class="card audit-matrix">
+            <div class="card-top"><div><h2 data-i18n="confusion">Confusion matrix</h2><p data-i18n="confusionSub">Rows are reference labels. Columns are model predictions.</p></div></div>
+            <div id="confusion" class="table-wrap"></div>
+          </article>
+          <article class="card map-card">
+            <div class="card-top"><div><h2 data-i18n="diagnostics">Spatial diagnostics</h2><p id="diag-note"></p></div>
+              <label class="sr-only" for="diag" data-i18n="diagnostics">Spatial diagnostics</label>
+              <select id="diag"><option value="split" data-i18n="split">Spatial split</option><option value="error" data-i18n="error">Held-out errors</option><option value="confidence" data-i18n="confidence">Vote confidence</option></select></div>
+            <div class="map-box"><canvas id="audit-map" width="1152" height="768" role="img"></canvas><span class="map-tag" id="audit-tag"></span><div class="north">N<span></span></div><div class="scale"><span>0</span><i></i><span>900 m</span></div></div>
+            <div class="map-foot"><div class="legend" id="audit-legend"></div></div>
+          </article>
+          <article class="card table-card">
+            <h2 data-i18n="classMetrics">Per-class performance</h2><p class="muted" data-i18n="supportNote">Support counts reference pixels in the test set. Macro means exclude undefined values.</p>
+            <div class="table-wrap" id="class-metrics"></div>
+          </article>
+          <details class="card details">
+            <summary data-i18n="trainingDetails">How the forest was trained</summary><div id="training-details"></div>
+          </details>
+        </section>
+
+        <section id="view-change" class="view" aria-label="Change analysis" hidden>
+          <div class="audit-head">
+            <div><span class="kicker" data-i18n="epochComparison">TWO-PERIOD COMPARISON</span><h2 data-i18n="changeTitle">Landscape change</h2>
+              <p class="muted" id="change-source-note"></p></div>
+            <label class="sr-only" for="source" data-i18n="source">Change source</label>
+            <select id="source"><option value="prediction" data-i18n="modelSource">Model predictions</option><option value="reference" data-i18n="reference">Synthetic reference</option></select>
+          </div>
+          <div class="stat-grid" id="change-metrics"></div>
+          <article class="card comparison">
+            <div class="card-top"><div><h2 data-i18n="compareTitle">Compare periods</h2><p data-i18n="compareSub">Aligned cells · identical display extent</p></div>
+              <label class="sr-only" for="overlay" data-i18n="overlay">T2 overlay</label>
+              <select id="overlay"><option value="changed" data-i18n="changed">Highlight change</option><option value="class" data-i18n="class">Land cover</option>
+                <option value="urban" data-i18n="urbanExtent">New built-up area</option><option value="water" data-i18n="waterChange">Water gain / loss</option>
+                <option value="delta" data-i18n="delta">NDVI difference</option><option value="hot" data-i18n="hotspots">Potential hotspots</option></select>
+            </div>
+            <div class="compare-maps">
+              <div class="map-box"><canvas id="map-a" width="1152" height="768" role="img"></canvas><span class="map-tag" data-i18n="p1">T1 · Baseline</span><div class="scale"><span>0</span><i></i><span>900 m</span></div></div>
+              <div class="map-box"><canvas id="map-b" width="1152" height="768" role="img"></canvas><span class="map-tag" id="change-tag"></span><div class="scale"><span>0</span><i></i><span>900 m</span></div></div>
+            </div>
+            <div id="change-legends" class="map-foot"></div>
+          </article>
+          <article class="card table-card">
+            <h2 data-i18n="transition">Land cover transition matrix</h2><p class="muted" data-i18n="transitionSub">Rows are T1 classes. Columns are T2 classes. Values are hectares.</p>
+            <div id="transition" class="table-wrap"></div>
+          </article>
+          <article class="card table-card">
+            <h2 data-i18n="changeSummary">Change summary</h2><div id="change-table" class="table-wrap"></div>
+            <p class="muted" data-i18n="hotRule">A hotspot is a changed cell with |ΔNDVI| ≥ 0.15 and at least five changed cells in its 3 × 3 neighborhood, including the center.</p>
+          </article>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <section class="card control-card">
+          <div class="control-top"><span class="control-icon" aria-hidden="true">≋</span><div><h2 data-i18n="scenario">Scenario settings</h2><p data-i18n="scenarioSub">Change the simulated landscape</p></div></div>
+          <div id="scenario-controls" class="controls"></div>
+          <details class="model-controls" open>
+            <summary data-i18n="forestSettings">Random forest settings</summary>
+            <div id="forest-controls" class="controls"></div>
+          </details>
+          <div class="run-actions">
+            <button id="run" class="button primary" type="button" data-i18n="run">Run analysis</button>
+            <button id="reset" class="button ghost" type="button" data-i18n="reset">Reset</button>
+          </div>
+          <p class="status" id="status" role="status"></p>
+          <div class="progress" id="progress" role="progressbar" aria-label="Training progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i></i></div>
+        </section>
+        <section class="card run-card" aria-live="polite">
+          <span class="kicker" data-i18n="lastRun">LAST COMPLETED RUN</span>
+          <h2 data-i18n="runSummary">Model at a glance</h2>
+          <div id="run-summary"></div>
+          <a href="#audit" data-i18n="openAudit">Open model evaluation →</a>
+        </section>
+      </aside>
+    </section>
+    <footer><strong>EcoWatch AI</strong><span data-i18n="footer">Educational prototype · Synthetic experiments only</span></footer>
+  </main>
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <div class="dialog-top"><div><span class="kicker">ECOWATCH AI</span><h2 id="export-title" data-i18n="exportTitle">Export this run</h2></div>
+      <form method="dialog"><button type="submit" class="button ghost close" aria-label="Close">×</button></form></div>
+    <p class="muted" data-i18n="exportSub">Downloads include the synthetic data label and use the last completed run.</p>
+    <div class="export-options">
+      <button class="button secondary" type="button" id="csv" data-i18n="csv">Download analysis CSV</button>
+      <button class="button secondary" type="button" id="report" data-i18n="report">Download HTML report</button>
+      <button class="button secondary" type="button" id="png" data-i18n="png">Download current map PNG</button>
+    </div>
+    <p id="export-status" class="status" role="status"></p>
+  </dialog>
+  <script id="core-source">/* BUILD:CORE */</script>
+  <script>/* BUILD:I18N */
+/* BUILD:VIZ */
+/* BUILD:EXPORT */
+/* BUILD:APP */</script>
+</body>
+</html>
