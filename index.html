@@ -1,0 +1,1625 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="EcoWatch AI is an offline land cover classification and ecological monitoring lab for synthetic remote sensing data.">
+  <title>EcoWatch AI | Land cover observatory</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #142b26;
+  --muted: #4e665e;
+  --paper: #fff;
+  --bg: #eff3ef;
+  --line: #d8e3da;
+  --green: #195f49;
+  --mint: #e1eee4;
+  --dark: #112b24;
+  --mono: "Cascadia Mono", "Consolas", monospace;
+  font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+button, select, input { font: inherit; }
+button, select, summary { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .6; }
+a { color: var(--green); }
+:focus-visible { outline: 3px solid #239469; outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 1.125rem; letter-spacing: -.025em; line-height: 1.24; }
+.muted, .card-top p, .control-top p { color: var(--muted); font-size: .83rem; line-height: 1.5; }
+.topbar { background: var(--dark); color: #f9fff9; }
+.head-inner { max-width: 1480px; min-height: 66px; margin: 0 auto; padding: 0 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { color: inherit; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 750; font-size: 1.38rem; letter-spacing: -.055em; white-space: nowrap; }
+.brand-ai { color: #a4d3ae; }
+.mark { width: 30px; height: 30px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; padding: 5px; border: 1px solid #76ac87; border-radius: 50%; margin-right: 6px; transform: rotate(-12deg); }
+.mark i { background: #9ad3a4; border-radius: 100% 40% 40% 40%; }
+.mark i:nth-child(2) { opacity: .44; transform: rotate(90deg); }
+.mark i:nth-child(3) { opacity: .68; transform: rotate(-90deg); }
+.mark i:nth-child(4) { transform: rotate(180deg); }
+.head-right { display: flex; gap: 12px; align-items: center; }
+.head-context { color: #bfcec5; font-size: .8rem; letter-spacing: .04em; margin-right: 13px; }
+.button, select, .language { border: 1px solid var(--line); border-radius: 7px; min-height: 36px; font-size: .82rem; padding: 7px 12px; color: var(--ink); background: var(--paper); font-weight: 650; }
+.button:hover, select:hover { border-color: #729884; }
+.language { background: transparent; color: #e7f3e9; border-color: #597066; min-width: 52px; }
+.head-export { border-color: #e3f3e4; background: #ecf6ec; color: var(--dark); min-width: 79px; }
+.head-export > span:first-child { font-weight: 800; padding-right: 3px; }
+.shell { max-width: 1480px; margin: 0 auto; padding: 32px 44px 0; }
+.intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 5px 0 27px; }
+.eyebrow, .kicker { color: var(--green); font-weight: 750; letter-spacing: .085em; font-size: .7rem; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid #cbdccf; background: #e6efe6; border-radius: 4px; font-family: var(--mono); letter-spacing: .015em; }
+.signal { height: 7px; width: 7px; border-radius: 50%; background: #2b7957; }
+h1 { margin-top: 10px; font-size: clamp(2.35rem, 5vw, 3.55rem); font-weight: 730; line-height: 1.04; letter-spacing: -.065em; }
+.intro p { color: var(--muted); margin-top: 10px; line-height: 1.5; font-size: .98rem; }
+.study { border-left: 1px solid #c7d6cb; padding: 4px 0 4px 18px; margin-bottom: 3px; min-width: 207px; display: grid; gap: 3px; font-size: .76rem; color: var(--muted); }
+.study > span:first-child { font-family: var(--mono); font-size: .66rem; letter-spacing: .09em; }
+.study strong { font-family: var(--mono); color: var(--ink); font-size: 1.1rem; }
+.study small { font: inherit; font-size: .72rem; }
+.tabs { display: flex; gap: 26px; border-bottom: 1px solid #c5d6cb; margin-bottom: 19px; }
+.tabs a { display: inline-block; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 650; padding: 10px 1px 12px; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs a[aria-current="page"] { color: var(--green); border-color: var(--green); }
+.tabs a:hover { color: var(--green); }
+.mobile-settings { display: none; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(274px, 320px); gap: 17px; align-items: start; }
+.views, .view, .sidebar { min-width: 0; }
+.view, .sidebar { display: grid; gap: 16px; }
+.card { border-radius: 11px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 1px 2px #163a2010; min-width: 0; overflow: hidden; }
+.card-top { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 17px; }
+.card-top p, .audit-head p { margin-top: 3px; }
+.card-top.compact { padding: 0; }
+.map-toolbar { display: flex; justify-content: space-between; gap: 7px; align-items: center; margin: 0 17px 11px; }
+.segmented { background: #eef3ee; padding: 3px; display: flex; gap: 2px; border-radius: 7px; min-width: 0; }
+.segmented button { background: transparent; border: 1px solid transparent; border-radius: 5px; color: var(--muted); font-size: .79rem; padding: 5px 9px; min-height: 31px; font-weight: 650; }
+.segmented button:hover, .segmented button[aria-pressed="true"] { background: #fff; color: var(--green); border-color: #d4e3d7; }
+.map-box { position: relative; background: #1f483c; color: #fff; aspect-ratio: 3 / 2; container-type: inline-size; }
+.map-box canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+#main-map { cursor: crosshair; }
+.map-tag, .north, .scale { position: absolute; background: #0b271de8; color: #f7fff8; border: 1px solid #d6e5d259; pointer-events: none; }
+.map-tag { top: 12px; left: 13px; border-radius: 5px; padding: 5px 8px; font: 650 .7rem var(--mono); }
+.north { top: 11px; right: 11px; display: flex; flex-direction: column; align-items: center; width: 30px; padding: 4px; border-radius: 5px; font: 700 .75rem var(--mono); }
+.north span { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 13px solid #fff; margin: 2px 0; }
+.scale { bottom: 11px; left: 13px; padding: 4px 6px; border-radius: 4px; display: flex; align-items: center; gap: 5px; font: .67rem var(--mono); }
+.scale i { width: calc(100cqw * .15625); display: inline-block; height: 6px; border: solid #ecf5e9; border-width: 0 1px 2px; }
+.map-foot { background: #f9fcf9; padding: 10px 17px; display: grid; gap: 6px; min-height: 40px; }
+.legend { display: flex; flex-wrap: wrap; gap: 5px 13px; align-items: center; color: #354c42; font-size: .77rem; line-height: 1.4; }
+.legend span { display: inline-flex; gap: 5px; align-items: center; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; border: 1px solid #17251e42; }
+.legend .ramp { width: 94px; height: 9px; }
+.inspect { font: .72rem/1.5 var(--mono); color: var(--muted); min-height: 1.1em; }
+.control-card, .run-card { padding: 15px 16px; }
+.control-top { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+.control-icon { display: grid; place-items: center; background: #deeee1; color: #1f674d; width: 34px; height: 34px; border-radius: 7px; font-size: 1.35rem; font-weight: 700; line-height: 1; }
+.controls { display: grid; gap: 8px; }
+.range label { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: #29463a; font-size: .79rem; font-weight: 650; }
+.range output { min-width: 36px; text-align: right; font-family: var(--mono); color: var(--green); font-size: .75rem; }
+.range input { display: block; width: 100%; height: 18px; margin: 0; accent-color: var(--green); cursor: pointer; }
+.model-controls { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 9px; }
+summary { color: var(--green); font-weight: 700; font-size: .87rem; }
+.model-controls .controls { margin-top: 9px; }
+.run-actions { display: flex; gap: 7px; margin-top: 13px; }
+.primary { color: white; background: var(--green); border-color: var(--green); font-weight: 700; flex: 1; }
+.primary:hover { background: #124b38; }
+.ghost { background: transparent; }
+.status { color: var(--muted); margin-top: 8px; font-size: .77rem; line-height: 1.4; min-height: 1.1em; }
+.status[data-state="error"] { color: #9b3120; }
+.status[data-state="pending"] { color: #735316; }
+.progress { background: #e3ede4; height: 5px; border-radius: 4px; margin-top: 7px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: #42a07b; transition: width .12s ease; }
+.run-card { background: #e2eee4; border-color: #cbded1; }
+.run-card h2 { margin: 4px 0 7px; }
+.run-card h3 { font-size: .79rem; margin-top: 11px; }
+.run-card p { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #cbded1; font-size: .81rem; }
+.run-card strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.run-card a { display: inline-block; margin-top: 10px; font-weight: 700; font-size: .78rem; text-underline-offset: 3px; }
+.audit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.audit-head h2 { font-size: 1.51rem; margin-top: 3px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.stat { background: #fafffb; border: 1px solid var(--line); border-left: 3px solid #638e79; border-radius: 8px; padding: 11px 12px; min-width: 0; }
+.stat h3 { font-size: .74rem; color: var(--muted); font-weight: 650; }
+.stat strong { display: block; margin: 3px 0 1px; font: 700 clamp(1.04rem, 2.1vw, 1.65rem) var(--mono); letter-spacing: -.05em; color: var(--green); }
+.stat small { display: block; font-size: .69rem; color: var(--muted); }
+.table-wrap { overflow: auto; }
+table { width: 100%; border-spacing: 0; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 8px 9px; border: 1px solid #dce6df; }
+th { color: #365246; background: #eef4ef; font-size: .73rem; font-weight: 750; }
+th[scope="row"], th:first-child, td:first-child { text-align: left; }
+td { color: #163426; }
+.matrix th, .matrix td { text-align: center; }
+.matrix th[scope="row"] { text-align: left; white-space: nowrap; }
+.matrix td.diagonal { font-weight: 800; }
+.matrix-row-label { display: inline-flex; gap: 5px; align-items: center; }
+.matrix-row-label i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+.audit-matrix .table-wrap { padding: 0 17px 16px; }
+.table-card, .chart-card, .details { padding: 14px 17px; }
+.table-card .muted, .chart-card .muted { margin: 4px 0 9px; }
+.table-card .table-wrap { margin: 10px 0 0; }
+.table-card .table-wrap + p { margin-top: 10px; }
+.comparison .compare-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: #d6e5da; }
+.comparison .map-tag { left: 7px; top: 7px; }
+.comparison .scale { left: 7px; bottom: 7px; }
+.compare-key { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: baseline; }
+.compare-key strong { font-size: .72rem; color: var(--green); }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.charts .wide { grid-column: 1 / -1; }
+.charts canvas { display: block; width: 100%; max-height: 240px; object-fit: contain; }
+.area-bars { display: grid; gap: 6px; color: var(--muted); font-size: .73rem; }
+.area-row { display: grid; grid-template-columns: minmax(65px, 1fr) minmax(65px, 1.6fr) 61px; gap: 7px; align-items: center; }
+.area-track { height: 7px; background: #eaf1eb; border-radius: 2px; }
+.area-track i { height: 100%; display: block; border-radius: 2px; }
+.area-row b { text-align: right; font-family: var(--mono); font-weight: 650; }
+.details > div { color: var(--muted); font-size: .84rem; line-height: 1.55; padding-top: 7px; }
+.details p { margin: 6px 0; }
+footer { display: flex; align-items: center; gap: 13px; padding: 22px 0; color: var(--muted); font-size: .77rem; }
+footer strong { color: var(--ink); }
+dialog { width: min(92vw, 435px); border: 1px solid var(--line); border-radius: 12px; padding: 20px; color: var(--ink); box-shadow: 0 15px 45px #0b211c50; }
+dialog::backdrop { background: #132d27a1; }
+.dialog-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.dialog-top h2 { margin-top: 3px; }
+.close { font-size: 1.2rem; padding: 2px 10px; }
+.export-options { display: grid; gap: 8px; margin-top: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 1200px) {
+  .map-box:has(#main-map), .map-box:has(#audit-map) { max-height: 555px; margin-inline: auto; width: min(100%, 832.5px); }
+  .map-card { background: #f9fcf9; }
+  .map-card .card-top, .map-card .map-toolbar { background: white; }
+  .map-card .map-toolbar { margin: 0; padding: 0 17px 11px; }
+}
+@media (max-width: 1050px) {
+  .head-inner { padding-inline: 24px; }
+  .shell { padding-inline: 24px; }
+  .workspace { grid-template-columns: minmax(0, 1fr) 264px; gap: 13px; }
+  .stat { padding-inline: 8px; }
+}
+@media (max-width: 830px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  .stat strong { font-size: 1.2rem; }
+  .mobile-settings { display: inline-block; margin-left: auto; align-self: center; }
+}
+@media (max-width: 530px) {
+  .head-inner { padding: 0 13px; min-height: 56px; }
+  .head-context, .study { display: none; }
+  .head-export { min-width: auto; padding-inline: 8px; }
+  .language { min-width: 46px; }
+  .shell { padding: 18px 12px 0; }
+  .intro { padding: 4px 0 18px; }
+  .intro p { font-size: .86rem; }
+  .tabs { gap: 13px; margin-bottom: 12px; }
+  .tabs a { font-size: .76rem; padding: 8px 0 10px; }
+  .mobile-settings { min-height: 28px; padding: 3px 6px; font-size: .72rem; }
+  .card-top, .table-card, .chart-card, .details { padding: 11px 10px; }
+  .card-top { flex-wrap: wrap; gap: 6px; }
+  .map-toolbar { flex-wrap: wrap; margin: 0 10px 9px; }
+  .segmented button { font-size: .73rem; padding-inline: 6px; }
+  .map-foot { padding: 8px 10px; }
+  .charts, .sidebar, .comparison .compare-maps { grid-template-columns: minmax(0, 1fr); }
+  .audit-head { flex-wrap: wrap; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .audit-matrix .table-wrap { padding: 0 10px 10px; }
+  .matrix th, .matrix td { padding: 6px 5px; }
+  .scale, .map-tag { left: 7px; }
+  footer { flex-wrap: wrap; gap: 4px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="head-inner">
+      <a class="brand" href="#explore"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>EcoWatch<span class="brand-ai">AI</span></a>
+      <div class="head-right">
+        <span class="head-context" data-i18n="headContext">Remote sensing lab</span>
+        <button class="language" id="lang" type="button" aria-label="Switch to Chinese">中文</button>
+        <button class="button secondary head-export" type="button" id="export-open"><span aria-hidden="true">↓</span> <span data-i18n="export">Export</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <div class="eyebrow"><span class="signal"></span><span>Synthetic Remote Sensing Data</span><span id="zh-synthetic" hidden>· 模拟遥感数据</span></div>
+        <h1 data-i18n="title">Land cover observatory</h1>
+        <p data-i18n="intro">Train a spatially validated model and track change across a simulated landscape.</p>
+      </div>
+      <div class="study" aria-label="Scene metadata">
+        <span data-i18n="study">SCENE GRID</span>
+        <strong>192 × 128 <small data-i18n="cells">cells</small></strong>
+        <span data-i18n="studyMeta">30 m resolution · Local grid</span>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Workspace views">
+      <a href="#explore" data-tab="explore" data-i18n="explore">Explore imagery</a>
+      <a href="#audit" data-tab="audit" data-i18n="audit">Model evaluation</a>
+      <a href="#change" data-tab="change" data-i18n="change">Change analysis</a>
+      <button class="mobile-settings button ghost" id="settings-jump" type="button" data-i18n="settingsShort">Settings</button>
+    </nav>
+    <section id="workspace" class="workspace" aria-busy="true">
+      <div class="views">
+        <section id="view-explore" class="view" aria-label="Explore imagery">
+          <article class="card map-card">
+            <div class="card-top">
+              <div><h2 data-i18n="mapTitle">Scene explorer</h2><p data-i18n="mapSub">Multispectral imagery and land cover</p></div>
+              <label class="sr-only" for="period" data-i18n="period">Period</label>
+              <select id="period"><option value="0" data-i18n="p1">T1 · Baseline</option><option value="1" data-i18n="p2">T2 · Follow-up</option></select>
+            </div>
+            <div class="map-toolbar" id="layer-groups">
+              <div class="segmented" aria-label="Layer presets">
+                <button type="button" data-layer="rgb" data-i18n="rgb">Natural color</button>
+                <button type="button" data-layer="false" data-i18n="false">False color</button>
+                <button type="button" data-layer="class" data-i18n="class">Land cover</button>
+              </div>
+              <label class="sr-only" for="layer" data-i18n="otherLayers">More layers</label>
+              <select id="layer">
+                <option value="" data-i18n="otherLayers">More layers</option>
+                <optgroup label="Spectral indices" data-i18n="indices">
+                  <option value="ndvi">NDVI</option><option value="ndwi">NDWI</option><option value="ndbi">NDBI</option>
+                </optgroup>
+                <optgroup label="Individual bands" data-i18n="individual">
+                  <option value="b0" data-i18n="blue">Blue</option><option value="b1" data-i18n="green">Green</option><option value="b2" data-i18n="red">Red</option>
+                  <option value="b3">NIR</option><option value="b4">SWIR</option>
+                </optgroup>
+                <option value="reference" data-i18n="reference">Synthetic reference</option>
+              </select>
+            </div>
+            <div class="map-box">
+              <canvas id="main-map" width="1152" height="768" tabindex="0" data-i18n="mapCanvas">Scene map. Use arrow keys to inspect a cell.</canvas>
+              <span class="map-tag" id="map-tag">T1 · Natural color</span>
+              <div class="north" aria-label="North">N<span></span></div>
+              <div class="scale"><span>0</span><i></i><span>900 m</span></div>
+            </div>
+            <div class="map-foot">
+              <div class="legend" id="main-legend"></div>
+              <p class="inspect" id="inspect" aria-live="polite"></p>
+            </div>
+          </article>
+          <div class="charts">
+            <article class="card chart-card">
+              <h2 data-i18n="areaTitle">Predicted land cover</h2><p class="muted" data-i18n="areaSub">Area by class · hectares</p>
+              <div id="area-bars" class="area-bars"></div>
+            </article>
+            <article class="card chart-card">
+              <div class="card-top compact"><div><h2 data-i18n="distTitle">Index distribution</h2><p class="muted" id="hist-formula"></p></div>
+              <label class="sr-only" for="hist-index" data-i18n="indices">Spectral indices</label>
+              <select id="hist-index"><option>NDVI</option><option>NDWI</option><option>NDBI</option></select></div>
+              <canvas id="histogram" width="720" height="260" role="img"></canvas>
+            </article>
+            <article class="card chart-card wide">
+              <h2 data-i18n="spectraTitle">Spectral profiles</h2><p class="muted" data-i18n="spectraSub">Mean simulated reflectance by predicted class</p>
+              <canvas id="spectra" width="1000" height="290" role="img"></canvas><div class="legend" id="spectra-legend"></div>
+            </article>
+            <details class="card details wide"><summary data-i18n="formulaTitle">Index formulas and valid ranges</summary><div id="formula-content"></div></details>
+          </div>
+        </section>
+
+        <section id="view-audit" class="view" aria-label="Model evaluation" hidden>
+          <div class="audit-head">
+            <div><span class="kicker" data-i18n="validation">SPATIAL VALIDATION</span><h2 data-i18n="heldOut">Held-out performance</h2><p class="muted" data-i18n="auditSub">Trained on T1. Evaluated on the same held-out locations in each period.</p></div>
+            <label class="sr-only" for="audit-period" data-i18n="period">Period</label>
+            <select id="audit-period"><option value="0" data-i18n="p1">T1 · Baseline</option><option value="1" data-i18n="p2">T2 · Follow-up</option></select>
+          </div>
+          <div class="stat-grid" id="metrics"></div>
+          <article class="card audit-matrix">
+            <div class="card-top"><div><h2 data-i18n="confusion">Confusion matrix</h2><p data-i18n="confusionSub">Rows are reference labels. Columns are model predictions.</p></div></div>
+            <div id="confusion" class="table-wrap"></div>
+          </article>
+          <article class="card map-card">
+            <div class="card-top"><div><h2 data-i18n="diagnostics">Spatial diagnostics</h2><p id="diag-note"></p></div>
+              <label class="sr-only" for="diag" data-i18n="diagnostics">Spatial diagnostics</label>
+              <select id="diag"><option value="split" data-i18n="split">Spatial split</option><option value="error" data-i18n="error">Held-out errors</option><option value="confidence" data-i18n="confidence">Vote confidence</option></select></div>
+            <div class="map-box"><canvas id="audit-map" width="1152" height="768" role="img"></canvas><span class="map-tag" id="audit-tag"></span><div class="north">N<span></span></div><div class="scale"><span>0</span><i></i><span>900 m</span></div></div>
+            <div class="map-foot"><div class="legend" id="audit-legend"></div></div>
+          </article>
+          <article class="card table-card">
+            <h2 data-i18n="classMetrics">Per-class performance</h2><p class="muted" data-i18n="supportNote">Support counts reference pixels in the test set. Macro means exclude undefined values.</p>
+            <div class="table-wrap" id="class-metrics"></div>
+          </article>
+          <details class="card details">
+            <summary data-i18n="trainingDetails">How the forest was trained</summary><div id="training-details"></div>
+          </details>
+        </section>
+
+        <section id="view-change" class="view" aria-label="Change analysis" hidden>
+          <div class="audit-head">
+            <div><span class="kicker" data-i18n="epochComparison">TWO-PERIOD COMPARISON</span><h2 data-i18n="changeTitle">Landscape change</h2>
+              <p class="muted" id="change-source-note"></p></div>
+            <label class="sr-only" for="source" data-i18n="source">Change source</label>
+            <select id="source"><option value="prediction" data-i18n="modelSource">Model predictions</option><option value="reference" data-i18n="reference">Synthetic reference</option></select>
+          </div>
+          <div class="stat-grid" id="change-metrics"></div>
+          <article class="card comparison">
+            <div class="card-top"><div><h2 data-i18n="compareTitle">Compare periods</h2><p data-i18n="compareSub">Aligned cells · identical display extent</p></div>
+              <label class="sr-only" for="overlay" data-i18n="overlay">T2 overlay</label>
+              <select id="overlay"><option value="changed" data-i18n="changed">Highlight change</option><option value="class" data-i18n="class">Land cover</option>
+                <option value="urban" data-i18n="urbanExtent">New built-up area</option><option value="water" data-i18n="waterChange">Water gain / loss</option>
+                <option value="delta" data-i18n="delta">NDVI difference</option><option value="hot" data-i18n="hotspots">Potential hotspots</option></select>
+            </div>
+            <div class="compare-maps">
+              <div class="map-box"><canvas id="map-a" width="1152" height="768" role="img"></canvas><span class="map-tag" data-i18n="p1">T1 · Baseline</span><div class="scale"><span>0</span><i></i><span>900 m</span></div></div>
+              <div class="map-box"><canvas id="map-b" width="1152" height="768" role="img"></canvas><span class="map-tag" id="change-tag"></span><div class="scale"><span>0</span><i></i><span>900 m</span></div></div>
+            </div>
+            <div id="change-legends" class="map-foot"></div>
+          </article>
+          <article class="card table-card">
+            <h2 data-i18n="transition">Land cover transition matrix</h2><p class="muted" data-i18n="transitionSub">Rows are T1 classes. Columns are T2 classes. Values are hectares.</p>
+            <div id="transition" class="table-wrap"></div>
+          </article>
+          <article class="card table-card">
+            <h2 data-i18n="changeSummary">Change summary</h2><div id="change-table" class="table-wrap"></div>
+            <p class="muted" data-i18n="hotRule">A hotspot is a changed cell with |ΔNDVI| ≥ 0.15 and at least five changed cells in its 3 × 3 neighborhood, including the center.</p>
+          </article>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <section class="card control-card">
+          <div class="control-top"><span class="control-icon" aria-hidden="true">≋</span><div><h2 data-i18n="scenario">Scenario settings</h2><p data-i18n="scenarioSub">Change the simulated landscape</p></div></div>
+          <div id="scenario-controls" class="controls"></div>
+          <details class="model-controls" open>
+            <summary data-i18n="forestSettings">Random forest settings</summary>
+            <div id="forest-controls" class="controls"></div>
+          </details>
+          <div class="run-actions">
+            <button id="run" class="button primary" type="button" data-i18n="run">Run analysis</button>
+            <button id="reset" class="button ghost" type="button" data-i18n="reset">Reset</button>
+          </div>
+          <p class="status" id="status" role="status"></p>
+          <div class="progress" id="progress" role="progressbar" aria-label="Training progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i></i></div>
+        </section>
+        <section class="card run-card" aria-live="polite">
+          <span class="kicker" data-i18n="lastRun">LAST COMPLETED RUN</span>
+          <h2 data-i18n="runSummary">Model at a glance</h2>
+          <div id="run-summary"></div>
+          <a href="#audit" data-i18n="openAudit">Open model evaluation →</a>
+        </section>
+      </aside>
+    </section>
+    <footer><strong>EcoWatch AI</strong><span data-i18n="footer">Educational prototype · Synthetic experiments only</span></footer>
+  </main>
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <div class="dialog-top"><div><span class="kicker">ECOWATCH AI</span><h2 id="export-title" data-i18n="exportTitle">Export this run</h2></div>
+      <form method="dialog"><button type="submit" class="button ghost close" aria-label="Close">×</button></form></div>
+    <p class="muted" data-i18n="exportSub">Downloads include the synthetic data label and use the last completed run.</p>
+    <div class="export-options">
+      <button class="button secondary" type="button" id="csv" data-i18n="csv">Download analysis CSV</button>
+      <button class="button secondary" type="button" id="report" data-i18n="report">Download HTML report</button>
+      <button class="button secondary" type="button" id="png" data-i18n="png">Download current map PNG</button>
+    </div>
+    <p id="export-status" class="status" role="status"></p>
+  </dialog>
+  <script id="core-source">
+(function (root) {
+  'use strict';
+
+  const W = 192, H = 128, SIZE = W * H, CELL = 30, HA = CELL * CELL / 10000;
+  const SEED = 48127, BLOCK = 32, BUFFER = 3, CLASSES = 6, FEATURES = 8;
+  const HOLDOUT = [1, 5, 9, 12, 16, 20];
+  const TEST_BLOCKS = new Set(HOLDOUT);
+  const CLASS_EN = ['Forest', 'Grassland', 'Cropland', 'Water', 'Built-up', 'Bare ground'];
+  const PALETTE = ['#1c6247', '#80b65a', '#e4c36e', '#387e9e', '#b97a6b', '#b4a699'];
+  const BAND_NAMES = ['Blue', 'Green', 'Red', 'NIR', 'SWIR'];
+  const SPECTRA = [
+    [0.048, 0.091, 0.060, 0.440, 0.181],
+    [0.071, 0.132, 0.106, 0.373, 0.237],
+    [0.082, 0.147, 0.119, 0.401, 0.255],
+    [0.081, 0.119, 0.063, 0.037, 0.022],
+    [0.159, 0.179, 0.195, 0.247, 0.287],
+    [0.133, 0.178, 0.219, 0.291, 0.365]
+  ];
+  const SOIL = [0.137, 0.165, 0.201, 0.290, 0.335];
+  const DEFAULTS = { urban: 42, degradation: 27, restoration: 20, noise: 30, samples: 1440, trees: 25, depth: 9, mtry: 3 };
+  const LIMITS = {
+    urban: [0, 100, 1], degradation: [0, 100, 1], restoration: [0, 100, 1], noise: [0, 100, 1],
+    samples: [120, 3600, 60], trees: [5, 55, 2], depth: [2, 16, 1], mtry: [1, 8, 1]
+  };
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = t => t * t * (3 - 2 * t);
+
+  function settings(raw = {}) {
+    return Object.fromEntries(Object.entries(LIMITS).map(([key, [min, max, step]]) => {
+      const value = Number.isFinite(raw[key]) ? raw[key] : DEFAULTS[key];
+      return [key, min + Math.round((clamp(value, min, max) - min) / step) * step];
+    }));
+  }
+
+  function hash(x, y, seed) {
+    let z = Math.imul(x + 7919, 374761393) ^ Math.imul(y + 104729, 668265263) ^ Math.imul(seed, 1274126177);
+    z = Math.imul(z ^ (z >>> 13), 1274126177);
+    return ((z ^ (z >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function random(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let n = Math.imul(state ^ (state >>> 15), state | 1);
+      n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
+      return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function noise(x, y, scale, seed) {
+    const u = x / scale, v = y / scale, i = Math.floor(u), j = Math.floor(v);
+    const a = smooth(u - i), b = smooth(v - j);
+    return mix(mix(hash(i, j, seed), hash(i + 1, j, seed), a),
+      mix(hash(i, j + 1, seed), hash(i + 1, j + 1, seed), a), b);
+  }
+
+  function river(x) {
+    return 75 - 0.16 * x + 13 * Math.sin(x * 0.038 + 0.6) + 6 * Math.sin(x * 0.074);
+  }
+
+  function region(x, y) {
+    const a = noise(x, y, 27, SEED + 1), b = noise(x, y, 10, SEED + 2);
+    const rough = (a - 0.5) * 0.62 + (b - 0.5) * 0.19;
+    const riverDist = Math.abs(y - river(x));
+    const lake = Math.hypot((x - 41) / 20, (y - 79) / 13) + rough;
+    const inlet = Math.hypot((x - 56) / 12, (y - 86) / 14) + rough;
+    const ponds = Math.hypot((x - 162) / 9, (y - 99) / 6) + rough;
+    const water = Math.min(riverDist / (2.1 + 1.6 * a), lake, inlet, ponds);
+    const city = Math.min(
+      Math.hypot((x - 136) / 23, (y - 74) / 18),
+      Math.hypot((x - 153) / 15, (y - 62) / 12),
+      Math.hypot((x - 105) / 12, (y - 51) / 9),
+      Math.hypot((x - 172) / 13, (y - 22) / 10)
+    ) + rough;
+    const ridge = Math.max(
+      1 - Math.hypot((x - 33) / 54, (y - 19) / 34),
+      1 - Math.hypot((x - 80) / 36, (y - 25) / 26),
+      1 - Math.hypot((x - 27) / 49, (y - 119) / 21),
+      1 - Math.hypot((x - 184) / 35, (y - 118) / 22)
+    ) + rough;
+    const quarry = Math.min(
+      Math.hypot((x - 83) / 14, (y - 107) / 8),
+      Math.hypot((x - 123) / 12, (y - 16) / 7),
+      Math.hypot((x - 167) / 10, (y - 83) / 8)
+    ) + rough;
+    const u = x + 0.28 * y + 2 * a, v = y - 0.16 * x + 4 * a;
+    const col = Math.floor(u / 10), row = Math.floor(v / 8);
+    const field = hash(col, row, SEED + 5);
+    const crop = field > 0.25 + 0.28 * a && u % 10 > 0.58 && ((v % 8) + 8) % 8 > 0.52;
+    return { a, b, water, lake, inlet, ponds, riverDist, city, ridge, quarry, field, crop };
+  }
+
+  function landCover(p, epoch, cfg) {
+    const urban = epoch ? cfg.urban / 100 : 0;
+    const deg = epoch ? cfg.degradation / 100 : 0;
+    const restore = epoch ? cfg.restoration / 100 : 0;
+    const bank = Math.min(p.lake, p.inlet);
+    // The follow-up has a lower reservoir shoreline and a slightly larger pond.
+    const water = epoch ? Math.min(bank + 0.145, p.ponds - 0.16, p.riverDist / (2.1 + 1.6 * p.a)) : p.water;
+    if (water < 1) return 3;
+    if (p.city < 0.78 + 0.58 * urban && p.b > 0.18 + 0.13 * Math.max(0, p.city - 0.73)) return 4;
+    if (bank < 1 && p.water < 1) return 5;
+    if (p.quarry < 0.79 - 0.36 * restore) return 5;
+    const planted = p.ridge > 0.03 && p.water < 2.6 && p.a > 0.67 - 0.47 * restore;
+    if (restore > 0 && planted) return 0;
+    const forestEdge = 0.127 + 0.06 * p.b + 0.23 * deg * (0.48 + p.a);
+    if (p.ridge > forestEdge) return 0;
+    if (p.ridge > 0.145 && deg > 0 && p.a < 0.20 + 0.42 * deg) return 5;
+    if (p.ridge > -0.11 || water < 1.17) return 1;
+    return p.crop ? 2 : 1;
+  }
+
+  function normDiff(a, b) {
+    const denominator = a + b;
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b < 0 ||
+        !Number.isFinite(denominator) || denominator <= 1e-6) return NaN;
+    return (a - b) / denominator;
+  }
+
+  function spectralIndices(blue, green, red, nir, swir) {
+    return [normDiff(nir, red), normDiff(green, nir), normDiff(swir, nir)];
+  }
+
+  function synthesize(cfg) {
+    const periods = [0, 1].map(() => ({ truth: new Uint8Array(SIZE), features: new Float32Array(SIZE * FEATURES) }));
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const p = region(x, y);
+        const adjacent = region(x + (hash(x, y, SEED + 7) - 0.5) * 5, y + (hash(x, y, SEED + 8) - 0.5) * 5);
+        const local = noise(x, y, 5, SEED + 6) - 0.5;
+        const canopy = (p.b - 0.5) * 0.13 + local * 0.085;
+        const brightness = 0.86 + 0.22 * p.a + 0.16 * local;
+        const grain = 0.007 + cfg.noise * 0.00056;
+        for (let t = 0; t < periods.length; t++) {
+          const { truth, features } = periods[t];
+          const label = landCover(p, t, cfg), overlap = landCover(adjacent, t, cfg);
+          truth[i] = label;
+          const veg = label < 3;
+          const soilAmount = veg ? clamp(0.1 + 0.47 * p.b + (label === 2 ? 0.34 * p.field : 0) -
+            (label === 0 ? 0.15 : 0), 0, 0.8) : 0;
+          const offset = i * FEATURES;
+          for (let f = 0; f < 5; f++) {
+            const boundary = overlap === label ? 0 : 0.10 + 0.29 * hash(x, y, SEED + 9);
+            let value = mix(mix(SPECTRA[label][f], SOIL[f], soilAmount), SPECTRA[overlap][f], boundary);
+            if (veg) {
+              const vigor = canopy + (label === 2 ? (p.field - 0.5) * 0.11 : 0)
+                + t * (noise(x, y, 20, SEED + 30) - 0.51) * 0.062;
+              value += vigor * [0.06, 0.12, -0.48, 0.96, -0.37][f];
+            }
+            const sensor = (hash(x, y, SEED + 40 + f + t * 13) + hash(x, y, SEED + 80 + f + t * 13) - 1) * grain;
+            const correlated = (noise(x, y, 16, SEED + 10 + f) - 0.5) * (veg ? 0.061 : 0.072);
+            features[offset + f] = clamp(value * brightness + correlated + sensor, 0.002, 0.85);
+          }
+          const bands = features.subarray(offset, offset + 5);
+          features.set(spectralIndices(...bands), offset + 5);
+        }
+      }
+    }
+    return periods;
+  }
+
+  function partition(labels, target) {
+    const blocksAcross = W / BLOCK;
+    const split = new Uint8Array(SIZE); // 0 train pool, 1 test, 2 buffer, 3 selected training
+    const test = [];
+    const trainPool = Array.from({ length: CLASSES }, () => []);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const block = Math.floor(y / BLOCK) * blocksAcross + Math.floor(x / BLOCK);
+        if (TEST_BLOCKS.has(block)) {
+          split[i] = 1;
+          test.push(i);
+          continue;
+        }
+        const buffered = HOLDOUT.some(testBlock => {
+          const left = (testBlock % blocksAcross) * BLOCK, top = Math.floor(testBlock / blocksAcross) * BLOCK;
+          return x >= left - BUFFER && x < left + BLOCK + BUFFER && y >= top - BUFFER && y < top + BLOCK + BUFFER;
+        });
+        if (buffered) split[i] = 2;
+        else trainPool[labels[i]].push(i);
+      }
+    }
+    const next = random(SEED + 199);
+    for (const pool of trainPool) {
+      for (let j = pool.length - 1; j > 0; j--) {
+        const k = Math.floor(next() * (j + 1));
+        [pool[j], pool[k]] = [pool[k], pool[j]];
+      }
+    }
+    const train = [];
+    const sampleCounts = Array(CLASSES).fill(0);
+    const cap = Math.min(target, trainPool.reduce((sum, pool) => sum + pool.length, 0));
+    while (train.length < cap) {
+      trainPool.forEach((pool, c) => {
+        if (train.length < cap && sampleCounts[c] < pool.length) train.push(pool[sampleCounts[c]++]);
+      });
+    }
+    train.forEach(i => { split[i] = 3; });
+    return { split, train, test, sampleCounts };
+  }
+
+  function argmax(values) {
+    let best = 0;
+    for (let c = 1; c < values.length; c++) if (values[c] > values[best]) best = c;
+    return best;
+  }
+
+  function fitForest(features, labels, train, cfg, notify = () => {}) {
+    if (!train.length) throw new Error('Training sample is empty.');
+    const next = random(SEED + 509);
+    const minLeaf = 4;
+    function grow(sample, depth) {
+      const counts = new Int32Array(CLASSES);
+      for (const i of sample) counts[labels[i]]++;
+      const label = argmax(counts), n = sample.length;
+      if (depth >= cfg.depth || n < minLeaf * 2 || counts[label] === n) return { label };
+      const choices = Array.from({ length: FEATURES }, (_, i) => i);
+      let bestScore = counts.reduce((s, count) => s + count * count / n, 0) + 1e-9;
+      let best = null;
+      for (let k = 0; k < cfg.mtry; k++) {
+        const j = k + Math.floor(next() * (FEATURES - k));
+        [choices[k], choices[j]] = [choices[j], choices[k]];
+        const feature = choices[k];
+        const sorted = sample.slice().sort((a, b) => features[a * FEATURES + feature] - features[b * FEATURES + feature]);
+        const left = new Int32Array(CLASSES), right = counts.slice();
+        let l2 = 0, r2 = counts.reduce((s, count) => s + count * count, 0);
+        for (let p = 1; p <= n - minLeaf; p++) {
+          const c = labels[sorted[p - 1]];
+          l2 += 2 * left[c] + 1;
+          r2 += 1 - 2 * right[c];
+          left[c]++;
+          right[c]--;
+          if (p < minLeaf) continue;
+          const lo = features[sorted[p - 1] * FEATURES + feature], hi = features[sorted[p] * FEATURES + feature];
+          if (lo === hi) continue;
+          const score = l2 / p + r2 / (n - p);
+          if (score > bestScore) {
+            bestScore = score;
+            best = { feature, threshold: (lo + hi) / 2, sorted, p };
+          }
+        }
+      }
+      return best ? {
+        feature: best.feature, threshold: best.threshold,
+        left: grow(best.sorted.slice(0, best.p), depth + 1),
+        right: grow(best.sorted.slice(best.p), depth + 1)
+      } : { label };
+    }
+    const forest = [];
+    for (let t = 0; t < cfg.trees; t++) {
+      const sample = train.map(() => train[Math.floor(next() * train.length)]);
+      forest.push(grow(sample, 0));
+      notify(t + 1);
+    }
+    return forest;
+  }
+
+  function predict(forest, features) {
+    const n = features.length / FEATURES;
+    const labels = new Uint8Array(n), confidence = new Float32Array(n);
+    const votes = new Int32Array(CLASSES);
+    for (let i = 0; i < n; i++) {
+      votes.fill(0);
+      for (const tree of forest) {
+        let node = tree;
+        while (node.label === undefined) {
+          node = features[i * FEATURES + node.feature] <= node.threshold ? node.left : node.right;
+        }
+        votes[node.label]++;
+      }
+      const c = argmax(votes);
+      labels[i] = c;
+      confidence[i] = votes[c] / forest.length;
+    }
+    return { labels, confidence };
+  }
+
+  const matrix6 = () => Array.from({ length: CLASSES }, () => Array(CLASSES).fill(0));
+  const divide = (a, b) => b ? a / b : null;
+
+  function evaluate(reference, prediction, test) {
+    const confusion = matrix6();
+    for (const i of test) confusion[reference[i]][prediction[i]]++;
+    const rows = confusion.map((row, c) => {
+      const support = row.reduce((a, b) => a + b), predicted = confusion.reduce((sum, line) => sum + line[c], 0);
+      const tp = row[c];
+      return { support, predicted, tp, precision: divide(tp, predicted), recall: divide(tp, support), f1: divide(2 * tp, support + predicted) };
+    });
+    const macro = key => {
+      const available = rows.map(row => row[key]).filter(value => value !== null);
+      return divide(available.reduce((a, b) => a + b, 0), available.length);
+    };
+    return {
+      confusion, rows, total: test.length, oa: divide(rows.reduce((sum, row) => sum + row.tp, 0), test.length),
+      precision: macro('precision'), recall: macro('recall'), f1: macro('f1')
+    };
+  }
+
+  function summarize(features, labels) {
+    const counts = Array(CLASSES).fill(0);
+    const sums = Array.from({ length: CLASSES }, () => Array(5).fill(0));
+    const hist = Array.from({ length: 3 }, () => Array(24).fill(0));
+    const means = [0, 0, 0], valid = [0, 0, 0];
+    labels.forEach((c, i) => {
+      counts[c]++;
+      const offset = i * FEATURES;
+      for (let f = 0; f < 5; f++) sums[c][f] += features[offset + f];
+      for (let f = 0; f < 3; f++) {
+        const v = features[offset + 5 + f];
+        if (Number.isFinite(v)) {
+          hist[f][clamp(Math.floor((v + 1) * 12), 0, 23)]++;
+          means[f] += v;
+          valid[f]++;
+        }
+      }
+    });
+    return { counts, spectra: sums.map((row, c) => row.map(sum => divide(sum, counts[c]))),
+      hist, means: means.map((sum, f) => divide(sum, valid[f])), valid };
+  }
+
+  function changes(periods, source = 'prediction') {
+    const [a, b] = periods.map(p => source === 'reference' ? p.truth : p.labels);
+    const transitions = matrix6();
+    const flags = new Uint8Array(SIZE), deltas = new Float32Array(SIZE);
+    let differing = 0, urban = 0, waterGain = 0, waterLoss = 0, greenGain = 0, greenLoss = 0, sum = 0, valid = 0;
+    a.forEach((c, i) => {
+      const d = b[i];
+      transitions[c][d]++;
+      if (c !== d) { flags[i] |= 1; differing++; }
+      if (c !== 4 && d === 4) { flags[i] |= 2; urban++; }
+      if (c === 3 && d !== 3) { flags[i] |= 4; waterLoss++; }
+      if (c !== 3 && d === 3) { flags[i] |= 8; waterGain++; }
+      if (c < 3 && d >= 3) greenLoss++;
+      if (c >= 3 && d < 3) greenGain++;
+      const delta = periods[1].features[i * FEATURES + 5] - periods[0].features[i * FEATURES + 5];
+      deltas[i] = delta;
+      if (Number.isFinite(delta)) { sum += delta; valid++; }
+    });
+    let hotspots = 0;
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x;
+        // The centre must change and at least five cells in its 3×3 neighbourhood must change.
+        if (!(flags[i] & 1) || !Number.isFinite(deltas[i]) || Math.abs(deltas[i]) < 0.15) continue;
+        let neighbors = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) neighbors += flags[i + dy * W + dx] & 1;
+        }
+        if (neighbors >= 5) { flags[i] |= 16; hotspots++; }
+      }
+    }
+    return { transitions, flags, deltas, differing, urban, waterGain, waterLoss, greenGain, greenLoss,
+      hotspots, meanDelta: divide(sum, valid) };
+  }
+
+  function run(raw, notify = () => {}) {
+    const cfg = settings(raw);
+    notify('simulate', 0);
+    const periods = synthesize(cfg);
+    const spatial = partition(periods[0].truth, cfg.samples);
+    const forest = fitForest(periods[0].features, periods[0].truth, spatial.train, cfg,
+      t => notify('train', t / cfg.trees));
+    notify('predict', 1);
+    const maps = periods.map(p => {
+      const { labels, confidence } = predict(forest, p.features);
+      return {
+        ...p, labels, confidence, metrics: evaluate(p.truth, labels, spatial.test),
+        stats: summarize(p.features, labels)
+      };
+    });
+    return { cfg, spatial, periods: maps, prediction: changes(maps), reference: changes(maps, 'reference') };
+  }
+
+  const api = { W, H, SIZE, CELL, HA, SEED, BLOCK, BUFFER, HOLDOUT, CLASSES, FEATURES, CLASS_EN, PALETTE,
+    BAND_NAMES, DEFAULTS, LIMITS, settings, normDiff, spectralIndices, synthesize, partition, fitForest,
+    predict, evaluate, summarize, changes, run };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.EcoCore = api;
+})(globalThis);
+
+</script>
+  <script>
+const EN_ZH = {
+  headContext: ['Remote sensing lab', '遥感实验室'], export: ['Export', '导出'],
+  title: ['Land cover observatory', '土地覆盖观测台'],
+  intro: ['Train a spatially validated model and track change across a simulated landscape.', '训练经过空间留出检验的模型，追踪模拟景观的变化。'],
+  study: ['SCENE GRID', '场景网格'], cells: ['cells', '像元'], studyMeta: ['30 m resolution · Local grid', '30 米分辨率 · 局部网格'],
+  explore: ['Explore imagery', '影像浏览'], audit: ['Model evaluation', '模型评价'], change: ['Change analysis', '变化分析'],
+  mapTitle: ['Scene explorer', '场景浏览'], mapSub: ['Multispectral imagery and land cover', '多光谱影像与土地覆盖'],
+  period: ['Period', '时期'], p1: ['T1 · Baseline', 'T1 · 基准期'], p2: ['T2 · Follow-up', 'T2 · 后续期'],
+  rgb: ['Natural color', '自然色'], false: ['False color', '假彩色'], class: ['Land cover', '土地覆盖'],
+  otherLayers: ['More layers', '更多图层'], indices: ['Spectral indices', '光谱指数'], individual: ['Individual bands', '单波段'],
+  blue: ['Blue', '蓝光'], green: ['Green', '绿光'], red: ['Red', '红光'],
+  reference: ['Synthetic reference', '模拟参考标签'], mapCanvas: ['Scene map. Use the arrow keys to inspect a cell.', '场景地图。使用方向键查看像元。'],
+  areaTitle: ['Predicted land cover', '预测土地覆盖'], areaSub: ['Area by class · hectares', '各类别面积 · 公顷'],
+  distTitle: ['Index distribution', '指数分布'], spectraTitle: ['Spectral profiles', '光谱曲线'],
+  spectraSub: ['Mean simulated reflectance by predicted class', '按预测类别统计的模拟反射率均值'],
+  formulaTitle: ['Index formulas and valid ranges', '指数公式与有效范围'],
+  formulaRange: ['R, G, NIR and SWIR are simulated red, green, near-infrared and shortwave-infrared reflectance. Each index has range −1 to +1. Nonfinite or negative inputs and denominators ≤ 0.000001 are marked missing and excluded from summaries.', 'R、G、NIR 和 SWIR 分别是模拟红光、绿光、近红外和短波红外反射率。各指数的范围为 −1 至 +1。非有限值、负反射率或分母 ≤ 0.000001 时标记为缺失并排除在汇总外。'],
+  validation: ['SPATIAL VALIDATION', '空间验证'], heldOut: ['Held-out performance', '留出集表现'],
+  auditSub: ['Trained on T1. Evaluated on the same held-out locations in each period.', '模型仅用 T1 训练。两个时期在相同的空间留出位置进行评价。'],
+  confusion: ['Confusion matrix', '混淆矩阵'], confusionSub: ['Rows are reference labels. Columns are model predictions.', '行是参考标签，列是模型预测。'],
+  diagnostics: ['Spatial diagnostics', '空间诊断'],
+  split: ['Spatial split', '空间划分'], error: ['Held-out errors', '留出集误差'], confidence: ['Vote confidence', '投票置信度'],
+  splitNote: ['6 held-out blocks, each 32 × 32 cells, plus a 3-cell exclusion buffer.', '6 个 32 × 32 像元测试块，外侧留出 3 像元宽的缓冲带。'],
+  errorNote: ['Highlighted cells are incorrect predictions inside the held-out blocks.', '高亮表示留出测试块中预测错误的像元。'],
+  confidenceNote: ['Fraction of trees voting for the selected class. Treat it as model agreement.', '投给最终类别的树所占比例，反映模型投票的一致程度。'],
+  classMetrics: ['Per-class performance', '逐类分类表现'], supportNote: ['Support counts reference pixels in the test set. Macro means exclude undefined values.', '样本数按测试集参考像元统计，宏平均忽略无定义指标。'],
+  trainingDetails: ['How the forest was trained', '随机森林训练方式'],
+  trainingMethod: ['Each tree takes a bootstrap sample of the class-balanced training pool. At each node, a fresh random subset of eight features competes on Gini impurity reduction. The forest votes across trees. Coordinates, period and reference labels are absent from the prediction features.', '每棵树对按类别平衡抽取的训练样本做有放回重采样。每个节点从八个特征中随机选取一部分，以基尼不纯度降幅选分裂。所有树投票得到结果。预测特征仅含波段与指数。'],
+  trainingLimit: ['The three-cell buffer reduces direct spatial adjacency. Nearby landforms can still be correlated. Repeated tuning on these test blocks makes the reported score exploratory.', '三像元缓冲可以减少直接邻接，但周边地物仍可能存在空间相关。反复依据这些测试块调参后，精度应视为探索性结果。'],
+  oa: ['Overall accuracy', '总体精度'], precision: ['Precision', '精确率'], recall: ['Recall', '召回率'], f1: ['F1 score', 'F1 分数'],
+  macroP: ['Macro precision', '宏平均精确率'], macroR: ['Macro recall', '宏平均召回率'], macroF: ['Macro F1', '宏平均 F1'],
+  support: ['Test support', '测试样本数'], className: ['Class', '类别'], focusPeriod: ['Selected period', '当前时期'],
+  cellsTest: ['held-out cells', '留出像元'], trainCells: ['Training cells', '训练像元'], testCells: ['Test cells', '测试像元'], treeCount: ['Trees trained', '训练树数'],
+  baselineOA: ['T1 test accuracy', 'T1 测试精度'], followOA: ['T2 test accuracy', 'T2 测试精度'],
+  testRole: ['Test block', '测试块'], bufferRole: ['Exclusion buffer', '隔离缓冲带'], sampleRole: ['Training sample', '训练样本'],
+  poolRole: ['Unused training pool', '未抽中的训练候选'], correct: ['Correct', '正确'], incorrect: ['Incorrect', '错误'], outsideTest: ['Outside test blocks', '测试块之外'],
+  epochComparison: ['TWO-PERIOD COMPARISON', '两期对比'], changeTitle: ['Landscape change', '景观变化'],
+  source: ['Change source', '变化数据来源'], modelSource: ['Model predictions', '模型预测'],
+  modelSourceNote: ['Comparing model predictions. Classification errors can appear as change.', '变化量基于模型预测差异，可能包含分类误差。'],
+  referenceSourceNote: ['Comparing the scenario generator’s land cover labels.', '变化量基于情景生成器的土地覆盖参考标签。'],
+  compareTitle: ['Compare periods', '时期对比'], compareSub: ['Aligned cells · identical display extent', '像元对齐 · 显示范围一致'],
+  overlay: ['T2 overlay', 'T2 高亮图层'], changed: ['Highlight change', '高亮变化'], unchanged: ['Unchanged', '未变化'],
+  changeArea: ['Changed area', '变化面积'], urbanExtent: ['New built-up area', '新增建设用地'],
+  waterChange: ['Water gain / loss', '水体增加／减少'], waterNet: ['Net water change', '水体净变化'],
+  waterGain: ['Water gain', '水体增加'], waterLoss: ['Water loss', '水体减少'],
+  greenGain: ['Vegetated cover gain', '植被覆盖增加'], greenLoss: ['Vegetated cover loss', '植被覆盖减少'],
+  vegetation: ['Forest + grassland + cropland', '森林、草地与农田合计'],
+  delta: ['NDVI difference', 'NDVI 差值'], meanDelta: ['Mean ΔNDVI', '平均 ΔNDVI'],
+  hotspots: ['Potential hotspots', '潜在变化热点'], hotspot: ['Hotspot cell', '热点像元'],
+  transition: ['Land cover transition matrix', '土地覆盖转移矩阵'], transitionSub: ['Rows are T1 classes. Columns are T2 classes. Values are hectares.', '行是 T1 类别，列是 T2 类别，数值单位为公顷。'],
+  changeSummary: ['Change summary', '变化统计'],
+  hotRule: ['A hotspot is a changed cell with |ΔNDVI| ≥ 0.15 and at least five changed cells in its 3 × 3 neighborhood, including the center.', '热点像元须发生类别变化、满足 |ΔNDVI| ≥ 0.15，且 3 × 3 邻域内至少 5 个像元发生变化（含中心）。'],
+  hotLimit: ['Hotspots are scenario screening cues. They can reflect phenology, random noise or model disagreement.', '热点用于情景筛查，也可能反映物候、随机噪声或模型判断差异。'],
+  scenPct: ['Scenario intensity (0–100).', '情景强度（0–100）。'],
+  scenario: ['Scenario settings', '情景设置'], scenarioSub: ['Change the simulated landscape', '调整模拟景观与影像'],
+  settingsShort: ['Settings', '设置'],
+  urban: ['Urban expansion', '城市扩张'], degradation: ['Vegetation degradation', '植被退化'],
+  restoration: ['Greening recovery', '绿化恢复'], noise: ['Image noise', '影像噪声'],
+  forestSettings: ['Random forest settings', '随机森林设置'], samples: ['Training sample target', '目标训练样本数'],
+  trees: ['Number of trees', '树的数量'], depth: ['Maximum tree depth', '树的最大深度'], mtry: ['Candidate features per split', '每次分裂的候选特征数'],
+  run: ['Run analysis', '运行分析'], reset: ['Reset', '重置'], lastRun: ['LAST COMPLETED RUN', '最近一次完成的运行'],
+  runSummary: ['Model at a glance', '模型概览'], openAudit: ['Open model evaluation →', '查看模型评价 →'],
+  priorRun: ['Since the previous completed run', '较上一次完成的运行'],
+  scoreShift: ['Test accuracy change (T1 / T2)', '测试精度变化（T1／T2）'],
+  areaShift: ['Predicted change area difference', '预测变化面积差值'],
+  pp: ['pp', '百分点'],
+  simulate: ['Synthesizing both scenes…', '正在生成两期模拟影像…'], train: ['Training decision trees…', '正在训练决策树…'],
+  predict: ['Predicting and scoring both scenes…', '正在预测并评价两期影像…'],
+  ready: ['Run complete · scores use synthetic test cells.', '已完成 · 精度来自模拟测试像元。'],
+  pending: ['Settings changed · run to apply.', '设置已更改 · 运行后应用。'],
+  failed: ['Analysis could not finish. Run again to retry.', '分析未能完成，请重新运行。'],
+  footer: ['Educational prototype · Synthetic experiments only', '教育与方法验证原型 · 仅用于模拟实验'],
+  exportTitle: ['Export this run', '导出本次结果'], exportSub: ['Downloads include the synthetic data label and use the last completed run.', '导出文件采用最近一次完成的结果，并标注模拟遥感数据。'],
+  csv: ['Download analysis CSV', '下载分析 CSV'], report: ['Download HTML report', '下载 HTML 报告'], png: ['Download current map PNG', '下载当前地图 PNG'],
+  downloaded: ['Export prepared. Check your browser downloads.', '已生成导出文件，请查看浏览器下载。'],
+  exportFailed: ['Download could not be prepared.', '未能生成下载文件。'],
+  noResult: ['Waiting for a completed analysis.', '等待分析完成。'], close: ['Close', '关闭'],
+  inspectHelp: ['Select a cell to inspect its class, tree vote and spectral indices.', '点击像元，查看类别、投票一致度与光谱指数。'],
+  pixel: ['Cell', '像元'], model: ['Model', '模型'], vote: ['Vote', '投票'], mean: ['Mean', '均值'], noData: ['Missing', '缺失'],
+  rgbLegend: ['RGB channels · Red / Green / Blue', 'RGB 通道 · 红光／绿光／蓝光'],
+  falseLegend: ['RGB channels · NIR / Red / Green', 'RGB 通道 · 近红外／红光／绿光'],
+  reflectance: ['Simulated reflectance', '模拟反射率'], seed: ['Seed', '随机种子'],
+  pixels: ['cells', '像元'], settings: ['Applied settings', '已应用设置'], ecoInterpretation: ['Ecological interpretation', '生态解读'],
+  reportCaveat: ['This report describes a simulated scenario for education and workflow validation. Site conditions, field observations and real satellite imagery were outside the experiment.', '本报告描述用于教学和流程验证的模拟情景，实验范围未包含真实站点、实地观测及真实卫星影像。'],
+  ndviNote: ['NDVI tracks simulated greenness. Changes can reflect canopy, phenology or noise.', 'NDVI 反映模拟绿度，差值也可能受冠层、物候与噪声影响。'],
+  f0: ['Forest', '森林'], f1c: ['Grassland', '草地'], f2: ['Cropland', '农田'],
+  f3: ['Water', '水体'], f4: ['Built-up', '建设用地'], f5: ['Bare ground', '裸地']
+};
+
+
+
+const Viz = (() => {
+  const { W, H, SIZE, FEATURES, PALETTE, BLOCK, HOLDOUT } = EcoCore;
+  const shades = {
+    ndvi: ['#533454', '#f1e0a7', '#166949'], ndwi: ['#7e4f3a', '#e8dfba', '#12618c'],
+    ndbi: ['#176a62', '#e3e5cc', '#a34330'], band: ['#1d2a2c', '#f0f5eb'],
+    confidence: ['#8a4c75', '#eed9aa', '#1a725d'], delta: ['#ae423c', '#e8e8cf', '#267254']
+  };
+  const flags = {
+    change: '#f8bf61', urban: '#f18b68', waterGain: '#51bfd7', waterLoss: '#f7aa67', hot: '#f2be46',
+    muted: '#364842', test: '#84b8d5', buffer: '#dabd75', train: '#61cd95', pool: '#284239',
+    correct: '#74a99b', incorrect: '#f49a58'
+  };
+  const parsed = new Map();
+  const scratch = document.createElement('canvas');
+  scratch.width = W;
+  scratch.height = H;
+  const scratchCtx = scratch.getContext('2d');
+
+  function color(hex) {
+    if (!parsed.has(hex)) parsed.set(hex, hex.slice(1).match(/../g).map(v => parseInt(v, 16)));
+    return parsed.get(hex);
+  }
+
+  function clamp(v, lo = 0, hi = 1) { return Math.min(hi, Math.max(lo, v)); }
+
+  function ramp(palette, value) {
+    if (!Number.isFinite(value)) return color('#60666a');
+    const x = clamp(value) * (palette.length - 1);
+    const a = Math.min(palette.length - 2, Math.floor(x)), f = x - a;
+    const b = color(palette[a]), d = color(palette[a + 1]);
+    return b.map((v, j) => v + f * (d[j] - v));
+  }
+
+  function composite(p, i, key) {
+    const at = i * FEATURES;
+    const units = key === 'rgb' ? [2, 1, 0] : [3, 2, 1];
+    const scale = key === 'rgb' ? [1.55, 1.89, 1.86] : [1.72, 1.70, 1.58];
+    return units.map((f, c) => Math.pow(clamp(p.features[at + f] * scale[c]), 0.8) * 244 + 11);
+  }
+
+  function draw(canvas, get, selection = null, showBlocks = false) {
+    const image = scratchCtx.createImageData(W, H);
+    for (let i = 0; i < SIZE; i++) {
+      const [r, g, b] = get(i);
+      const k = i * 4;
+      image.data[k] = r;
+      image.data[k + 1] = g;
+      image.data[k + 2] = b;
+      image.data[k + 3] = 255;
+    }
+    scratchCtx.putImageData(image, 0, 0);
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(scratch, 0, 0, canvas.width, canvas.height);
+    const unit = canvas.width / W;
+    if (showBlocks) {
+      ctx.strokeStyle = '#e7f1eaad';
+      ctx.lineWidth = 1.5;
+      for (const block of HOLDOUT) {
+        ctx.strokeRect(block % (W / BLOCK) * BLOCK * unit + 1, Math.floor(block / (W / BLOCK)) * BLOCK * unit + 1,
+          BLOCK * unit - 2, BLOCK * unit - 2);
+      }
+    }
+    if (selection) {
+      const x = (selection.x + .5) * unit, y = (selection.y + .5) * unit;
+      ctx.beginPath();
+      ctx.moveTo(x - 16, y); ctx.lineTo(x + 16, y);
+      ctx.moveTo(x, y - 16); ctx.lineTo(x, y + 16);
+      ctx.lineWidth = 5; ctx.strokeStyle = '#182a25'; ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    }
+  }
+
+  function explore(canvas, period, layer, selected) {
+    const index = ['ndvi', 'ndwi', 'ndbi'].indexOf(layer);
+    draw(canvas, i => {
+      if (layer === 'rgb' || layer === 'false') return composite(period, i, layer);
+      if (layer === 'class' || layer === 'reference') {
+        return color(PALETTE[layer === 'class' ? period.labels[i] : period.truth[i]]);
+      }
+      if (index >= 0) return ramp(shades[layer], (period.features[i * FEATURES + 5 + index] + 1) / 2);
+      return ramp(shades.band, period.features[i * FEATURES + Number(layer.slice(1))] / 0.85);
+    }, selected);
+  }
+
+  function audit(canvas, period, spatial, layer) {
+    draw(canvas, i => {
+      const split = spatial.split[i];
+      if (layer === 'confidence') return ramp(shades.confidence, period.confidence[i]);
+      if (layer === 'split') return color([flags.pool, flags.test, flags.buffer, flags.train][split]);
+      if (split !== 1) return composite(period, i, 'rgb').map(v => 22 + 0.34 * v);
+      return color(period.labels[i] === period.truth[i] ? flags.correct : flags.incorrect);
+    }, null, layer !== 'confidence');
+  }
+
+  function change(canvas, p, data, layer, source) {
+    const labels = source === 'reference' ? p.truth : p.labels;
+    draw(canvas, i => {
+      const base = color(PALETTE[labels[i]]);
+      if (layer === 'class') return base;
+      if (layer === 'delta') return ramp(shades.delta, (data.deltas[i] + 0.5) / 1);
+      const f = data.flags[i];
+      if (layer === 'changed' && (f & 1)) return color(flags.change);
+      if (layer === 'urban' && (f & 2)) return color(flags.urban);
+      if (layer === 'water' && (f & 4)) return color(flags.waterLoss);
+      if (layer === 'water' && (f & 8)) return color(flags.waterGain);
+      if (layer === 'hot' && (f & 16)) return color(flags.hot);
+      return base.map((v, c) => 24 + v * 0.39 + c * 3);
+    });
+  }
+
+  function baseChart(canvas, maximum, format) {
+    const ctx = canvas.getContext('2d');
+    const { width, height } = canvas;
+    const x = 74, y = 17, right = width - 28, bottom = height - 38;
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = '16px "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    for (let j = 0; j <= 4; j++) {
+      const py = bottom - (bottom - y) * j / 4;
+      ctx.strokeStyle = '#dbe6df';
+      ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(right, py); ctx.stroke();
+      ctx.fillStyle = '#4e665e';
+      ctx.fillText(format(maximum * j / 4), x - 8, py + 4);
+    }
+    ctx.textAlign = 'center';
+    return { ctx, x, y, right, bottom };
+  }
+
+  function histogram(canvas, hist, nf) {
+    const top = Math.max(4, Math.ceil(Math.max(...hist) / 100) * 100);
+    const { ctx, x, y, right, bottom } = baseChart(canvas, top, v => nf(Math.round(v)));
+    const w = (right - x) / hist.length;
+    hist.forEach((count, i) => {
+      const height = (bottom - y) * count / top;
+      ctx.fillStyle = i < hist.length / 2 ? '#6d9b8b' : '#286d56';
+      ctx.fillRect(x + i * w + 2, bottom - height, w - 4, height);
+    });
+    ctx.fillStyle = '#4e665e';
+    ['−1', '−0.5', '0', '+0.5', '+1'].forEach((v, i) => ctx.fillText(v, x + (right - x) * i / 4, bottom + 25));
+  }
+
+  function spectra(canvas, data, bands, nf) {
+    const top = Math.max(0.4, Math.ceil(Math.max(0, ...data.flat()) * 10) / 10);
+    const { ctx, x, y, right, bottom } = baseChart(canvas, top, v => nf(v, 2));
+    const pos = f => x + (right - x) * f / (bands.length - 1);
+    ctx.fillStyle = '#4e665e';
+    bands.forEach((band, f) => ctx.fillText(band, pos(f), bottom + 25));
+    data.forEach((row, c) => {
+      if (row.some(v => v === null)) return;
+      const h = v => bottom - (bottom - y) * v / top;
+      ctx.beginPath();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = PALETTE[c];
+      row.forEach((v, f) => {
+        if (f === 0) ctx.moveTo(pos(f), h(v));
+        else ctx.lineTo(pos(f), h(v));
+      });
+      ctx.stroke();
+      ctx.fillStyle = PALETTE[c];
+      row.forEach((v, f) => {
+        ctx.beginPath(); ctx.arc(pos(f), h(v), 4, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+  }
+
+  return { draw, explore, audit, change, histogram, spectra, shades, flags };
+})();
+
+
+
+const EcoExport = (() => {
+  const C = EcoCore;
+  const origin = 'Synthetic Remote Sensing Data';
+  const modelName = 'EcoWatch AI';
+
+  function download(filename, payload) {
+    const url = typeof payload === 'string' ? payload : URL.createObjectURL(payload);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    if (typeof payload !== 'string') setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  function csv(run) {
+    const rows = [['data_origin', 'section', 'epoch', 'source', 'measure', 'group', 'destination', 'value', 'unit']];
+    function add(section, epoch, source, measure, group, destination, value, unit) {
+      rows.push([origin, section, epoch, source, measure, group, destination, value ?? '', unit]);
+    }
+    add('metadata', '', '', 'seed', '', '', C.SEED, 'integer');
+    add('metadata', '', '', 'pixel_size', '', '', C.CELL, 'm');
+    add('metadata', '', '', 'holdout_blocks', '', '', C.HOLDOUT.join(' '), 'zero-based row-major');
+    add('metadata', '', '', 'holdout_buffer', '', '', C.BUFFER, 'cells');
+    add('metadata', 'T1', '', 'actual_training_sample', '', '', run.spatial.train.length, 'cells');
+    for (const [key, value] of Object.entries(run.cfg)) {
+      add('settings', '', '', key, '', '', value, ['urban', 'degradation', 'restoration', 'noise'].includes(key) ? 'intensity_0_100' : 'count');
+    }
+    run.spatial.sampleCounts.forEach((n, i) => add('training', 'T1', '', 'actual_training_sample', C.CLASS_EN[i], '', n, 'cells'));
+    run.periods.forEach((p, i) => {
+      const epoch = 'T' + (i + 1);
+      ['oa', 'precision', 'recall', 'f1'].forEach(key => add('validation', epoch, 'held-out', key === 'oa' ? key : 'macro_' + key, '', '', p.metrics[key], 'fraction'));
+      const truthCount = Array(C.CLASSES).fill(0);
+      p.truth.forEach(c => { truthCount[c]++; });
+      C.CLASS_EN.forEach((name, c) => {
+        add('area', epoch, 'prediction', 'class_area', name, '', p.stats.counts[c] * C.HA, 'ha');
+        add('area', epoch, 'reference', 'class_area', name, '', truthCount[c] * C.HA, 'ha');
+        ['precision', 'recall', 'f1', 'support'].forEach(key => add('validation', epoch, 'held-out', key, name, '', p.metrics.rows[c][key], key === 'support' ? 'cells' : 'fraction'));
+        p.metrics.confusion[c].forEach((n, j) => add('confusion', epoch, 'held-out', 'reference_to_prediction', name, C.CLASS_EN[j], n, 'cells'));
+        p.stats.spectra[c].forEach((mean, f) => add('spectra', epoch, 'prediction', 'mean_reflectance', name, C.BAND_NAMES[f], mean, 'fraction'));
+      });
+      ['NDVI', 'NDWI', 'NDBI'].forEach((name, index) => {
+        add('index', epoch, 'reflectance', 'mean', name, '', p.stats.means[index], 'index');
+        add('index', epoch, 'reflectance', 'valid_count', name, '', p.stats.valid[index], 'cells');
+        p.stats.hist[index].forEach((n, bin) => {
+          const start = -1 + bin / 12, end = -1 + (bin + 1) / 12;
+          const interval = '[' + start.toFixed(6) + ', ' + end.toFixed(6) + (bin === 23 ? ']' : ')');
+          add('histogram', epoch, 'reflectance', 'bin_count', name, interval, n, 'cells');
+        });
+      });
+    });
+    for (const source of ['prediction', 'reference']) {
+      const data = run[source];
+      data.transitions.forEach((row, i) => row.forEach((n, j) =>
+        add('transitions', 'T1→T2', source, 'land_cover_transition', C.CLASS_EN[i], C.CLASS_EN[j], n * C.HA, 'ha')));
+      ['differing', 'urban', 'waterGain', 'waterLoss', 'greenGain', 'greenLoss', 'hotspots'].forEach(key =>
+        add('change', 'T1→T2', source, key, '', '', data[key] * C.HA, 'ha'));
+      add('change', 'T1→T2', source, 'net_water', '', '', (data.waterGain - data.waterLoss) * C.HA, 'ha');
+    }
+    add('change', 'T1→T2', 'reflectance', 'mean_ndvi_delta', '', '', run.prediction.meanDelta, 'index');
+    const quoted = rows.map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(',')).join('\r\n');
+    download('EcoWatch-AI-analysis.csv', new Blob(['\uFEFF', quoted, '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  }
+
+  function report(run, source, ui) {
+    const { text: t, classes, fmt, percent, ha, table, matrix, auditTable, changeRows, lang } = ui;
+    const delta = run[source];
+    const maps = run.periods.map((p, epoch) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 768;
+      canvas.height = 512;
+      Viz.change(canvas, p, delta, epoch ? 'changed' : 'class', source);
+      return '<figure><img alt="' + t(epoch ? 'changed' : 'p1') + '" src="' + canvas.toDataURL('image/png') +
+        '"><figcaption>' + (epoch ? t('p2') + ' · ' + t('changed') : t('p1')) + '</figcaption></figure>';
+    });
+    const legend = '<p class="map-key">' + classes().map((name, i) => '<span><i style="background:' +
+      C.PALETTE[i] + '"></i>' + name + '</span>').join(' ') +
+      '<span><i style="background:' + Viz.flags.change + '"></i>' + t('changeArea') + '</span></p>';
+    const validation = table([t('period'), t('oa'), t('macroP'), t('macroR'), t('macroF'), t('testCells')], run.periods.map((p, i) =>
+      [t(i ? 'p2' : 'p1'), percent(p.metrics.oa), percent(p.metrics.precision), percent(p.metrics.recall), percent(p.metrics.f1), fmt(p.metrics.total)]));
+    const perClass = run.periods.map((p, i) => '<h3>' + t(i ? 'p2' : 'p1') + '</h3>' +
+      '<div class="scroll">' + auditTable(p.metrics) + '</div><div class="scroll">' + matrix(p.metrics.confusion, '↘', 'count') + '</div>').join('');
+    const cover = table([t('className'), t('p1'), t('p2')], classes().map((name, i) => [
+      name, ...run.periods.map(p => ha(p.stats.counts[i]))
+    ]));
+    const meanIndices = table([t('indices'), t('p1'), t('p2')], ['NDVI', 'NDWI', 'NDBI'].map((name, i) => [
+      name, ...run.periods.map(p => fmt(p.stats.means[i], 3))
+    ]));
+    const settings = table([t('settings'), lang === 'zh-CN' ? '数值' : 'Value'], Object.entries(run.cfg).map(([key, value]) => [t(key), fmt(value)]).concat([
+      [t('seed'), fmt(C.SEED)], [t('trainCells'), fmt(run.spatial.train.length)]
+    ]));
+    const html = '<!doctype html><html lang="' + lang + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>EcoWatch AI · ' + t('report') + '</title><style>' +
+      'body{margin:30px auto;padding:0 18px;max-width:1000px;font:16px/1.55 system-ui,sans-serif;color:#193d31}h1,h2{line-height:1.2}' +
+      'small{font-weight:700}p,figure{margin:12px 0}.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}' +
+      'img{width:100%;display:block}table{width:100%;border-collapse:collapse;margin:14px 0;color:#17372b}th,td{border:1px solid #d2e1d6;padding:6px 9px;text-align:left}' +
+      'th{background:#e8f0e8}figcaption{color:#486052}.scroll{overflow:auto}.map-key{display:flex;flex-wrap:wrap;gap:8px 13px;font-size:13px}' +
+      '.map-key i,.matrix-row-label i{display:inline-block;width:10px;height:10px;margin-right:5px}.source{display:inline-block;background:#deeee3;padding:4px 9px}' +
+      '</style><body><small class="source">' + origin + '</small><h1>' + modelName + ' · ' + t('changeTitle') + '</h1><p>' + t('reportCaveat') +
+      '</p><p>192 × 128 · 30 m · ' + t('seed') + ' ' + C.SEED + '</p><h2>' + t('ecoInterpretation') + '</h2><p>' +
+      t(source === 'prediction' ? 'modelSourceNote' : 'referenceSourceNote') + ' ' + t('ndviNote') + ' ' + t('hotLimit') +
+      '</p><div class="maps">' + maps.join('') + '</div>' + legend + table([t('changeSummary'), 'T2 − T1'], changeRows(delta)) +
+      '<p>' + t('hotRule') + ' ' + t('vegetation') + '.</p><h2>' + t('transition') + '</h2><p>' + t('transitionSub') +
+      '</p><div class="scroll">' + matrix(delta.transitions, 'T1 ↘ T2', 'area') + '</div><h2>' + t('areaTitle') + '</h2>' + cover +
+      '<h2>' + t('indices') + ' · ' + t('mean') + '</h2>' + meanIndices + '<h2>' + t('heldOut') + '</h2><p>' +
+      t('auditSub') + ' ' + t('splitNote') + ' ' + t('supportNote') + ' ' + t('confusionSub') + '</p><div class="scroll">' + validation +
+      '</div>' + perClass + '<h2>' + t('settings') + '</h2>' + settings +
+      '<p>' + t('trainingMethod') + ' ' + t('trainingLimit') + '</p></body></html>';
+    download('EcoWatch-AI-report.html', new Blob([html], { type: 'text/html;charset=utf-8' }));
+  }
+
+  function png(panes) {
+    const mapWidth = panes[0][0].width, mapHeight = panes[0][0].height;
+    const padding = 28, header = 118, footer = 84, gap = 20;
+    const canvas = document.createElement('canvas');
+    canvas.width = panes.length * mapWidth + (panes.length - 1) * gap + padding * 2;
+    canvas.height = header + mapHeight + footer;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#f1f5ee';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#1b493c'; ctx.font = '700 29px "Segoe UI", sans-serif';
+    ctx.fillText(modelName + '  |  ' + origin, padding, 44);
+    ctx.font = '20px "Segoe UI", sans-serif';
+    ctx.fillText(C.W + ' × ' + C.H + ' cells  ·  ' + C.CELL + ' m  ·  Local grid  ·  Seed ' + C.SEED, padding, 75);
+    panes.forEach(([map, label, legend], i) => {
+      const x = padding + i * (mapWidth + gap);
+      ctx.fillStyle = '#1b493c'; ctx.font = '700 19px "Segoe UI", sans-serif';
+      ctx.fillText(label, x, 105);
+      ctx.drawImage(map, x, header);
+      ctx.fillStyle = '#102c24';
+      ctx.fillRect(x + 10, header + mapHeight - 42, 262, 32);
+      ctx.fillRect(x + 11, header + 7, 51, 26);
+      ctx.fillStyle = '#fff';
+      ctx.font = '16px "Segoe UI", sans-serif';
+      ctx.fillText('0', x + 20, header + mapHeight - 21);
+      ctx.fillRect(x + 43, header + mapHeight - 25, mapWidth * (30 / C.W), 3);
+      ctx.fillText('900 m', x + 50 + mapWidth * (30 / C.W), header + mapHeight - 21);
+      ctx.fillText('N ↑', x + 24, header + 27);
+      ctx.fillStyle = '#1b493c'; ctx.font = '18px "Segoe UI", sans-serif';
+      let cursor = x;
+      const y = header + mapHeight + 29;
+      if (!legend.children.length) ctx.fillText(legend.textContent.trim(), cursor, y);
+      for (const item of legend.children) {
+        const swatch = item.querySelector('i');
+        if (swatch?.classList.contains('ramp')) {
+          const [start, end] = [...item.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent.trim());
+          if (start) {
+            ctx.fillText(start, cursor, y);
+            cursor += ctx.measureText(start).width + 8;
+          }
+          const stops = swatch.style.backgroundImage.match(/rgb\([^)]+\)/g) || [];
+          const gradient = ctx.createLinearGradient(cursor, 0, cursor + 100, 0);
+          stops.forEach((color, j) => gradient.addColorStop(j / Math.max(1, stops.length - 1), color));
+          ctx.fillStyle = gradient; ctx.fillRect(cursor, y - 13, 100, 12);
+          ctx.fillStyle = '#1b493c';
+          ctx.fillText(end || '', cursor + 108, y);
+          continue;
+        }
+        if (swatch) {
+          ctx.fillStyle = swatch.style.background;
+          ctx.fillRect(cursor, y - 13, 14, 14);
+          cursor += 21;
+        }
+        ctx.fillStyle = '#1b493c';
+        ctx.fillText(item.textContent, cursor, y);
+        cursor += ctx.measureText(item.textContent).width + 20;
+      }
+    });
+    download('EcoWatch-AI-map.png', canvas.toDataURL('image/png'));
+  }
+
+  return { csv, report, png };
+})();
+
+
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const C = EcoCore;
+  const state = {
+    lang: 0, layer: 'rgb', view: 'explore', selected: null, result: null, prior: null, busy: false,
+    phase: 'simulate', progress: 0, error: false
+  };
+  const text = key => EN_ZH[key]?.[state.lang] || key;
+  const classes = () => ['f0', 'f1c', 'f2', 'f3', 'f4', 'f5'].map(text);
+  const fmt = (value, digits = 0) => {
+    if (!Number.isFinite(value)) return '—';
+    const display = Math.abs(value) < 0.5 / 10 ** digits ? 0 : value;
+    return display.toLocaleString(state.lang ? 'zh-CN' : 'en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  };
+  const percent = value => Number.isFinite(value) ? fmt(value * 100, 1) + '%' : '—';
+  const numberSign = (value, digits = 1) => (value >= 0.5 / 10 ** digits ? '+' : '') + fmt(value, digits);
+  const ha = count => fmt(count * C.HA, 1) + ' ha';
+  const classItems = () => classes().map((name, i) => [name, C.PALETTE[i]]);
+  const scenarioKeys = ['urban', 'degradation', 'restoration', 'noise'];
+  const forestKeys = ['samples', 'trees', 'depth', 'mtry'];
+  const inputs = [...scenarioKeys, ...forestKeys];
+  const indexKeys = ['ndvi', 'ndwi', 'ndbi'];
+  const formulas = ['(NIR − R) / (NIR + R)', '(G − NIR) / (G + NIR)', '(SWIR − NIR) / (SWIR + NIR)'];
+
+  function layerTitle(layer) {
+    if (indexKeys.includes(layer)) return layer.toUpperCase();
+    if (/^b[0-4]$/.test(layer)) return [text('blue'), text('green'), text('red'), 'NIR', 'SWIR'][Number(layer[1])];
+    return text(layer);
+  }
+
+  function legend(items) {
+    return items.map(([name, color]) => '<span>' + (color ? '<i style="background:' + color + '"></i>' : '') + name + '</span>').join('');
+  }
+
+  function gradient(colors, left, right, label = '') {
+    return '<span>' + left + ' <i class="ramp" style="background:linear-gradient(90deg,' + colors.join(',') +
+      ')"></i> ' + right + '</span> ' + label;
+  }
+
+  function classLabel(name, i) {
+    return '<span class="matrix-row-label"><i style="background:' + C.PALETTE[i] + '"></i>' + name + '</span>';
+  }
+
+  function table(columns, rows, className = '') {
+    return '<table class="' + className + '"><thead><tr>' +
+      columns.map(label => '<th scope="col">' + label + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.map(([name, ...data]) =>
+        '<tr><th scope="row">' + name + '</th>' + data.map(value =>
+          typeof value === 'object' ? '<td class="' + value.className + '" style="' + value.style + '">' + value.display + '</td>' :
+            '<td>' + value + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+  }
+
+  function matrix(data, axis, mode) {
+    const names = classes();
+    const max = Math.max(1, ...data.flat());
+    const count = mode === 'count';
+    const rows = data.map((row, i) => [classLabel(names[i], i), ...row.map((v, j) => {
+      const base = i === j ? '39,116,84' : count ? '166,93,48' : '77,136,147';
+      const alpha = v ? 0.10 + 0.26 * Math.sqrt(v / max) : 0.02;
+      return { display: count ? fmt(v) : fmt(v * C.HA, 2), className: i === j ? 'diagonal' : '',
+        style: 'background-color:rgba(' + base + ',' + alpha + ')' };
+    })]);
+    return table([axis, ...names], rows, 'matrix');
+  }
+
+  function stat(name, value, foot) {
+    return '<div class="stat"><h3>' + name + '</h3><strong>' + value + '</strong><small>' + foot + '</small></div>';
+  }
+
+  function controls(container, keys) {
+    $(container).innerHTML = keys.map(key => {
+      const [min, max, step] = C.LIMITS[key];
+      return '<div class="range"><label for="setting-' + key + '"><span data-i18n="' + key + '"></span>' +
+        '<output id="value-' + key + '" for="setting-' + key + '"></output></label>' +
+        '<input type="range" id="setting-' + key + '" value="' + C.DEFAULTS[key] + '" min="' + min +
+        '" max="' + max + '" step="' + step + '"></div>';
+    }).join('');
+  }
+
+  function pendingSettings() {
+    return C.settings(Object.fromEntries(inputs.map(key => [key, $('setting-' + key).valueAsNumber])));
+  }
+
+  function status() {
+    const cfg = pendingSettings();
+    const dirty = state.result && inputs.some(key => state.result.cfg[key] !== cfg[key]);
+    inputs.forEach(key => {
+      const value = fmt(cfg[key]) + (scenarioKeys.includes(key) ? ' / 100' : '');
+      $('value-' + key).textContent = value;
+      if (scenarioKeys.includes(key)) $('setting-' + key).setAttribute('aria-valuetext', value + ' · ' + text('scenPct'));
+    });
+    $('status').dataset.state = state.error ? 'error' : dirty && !state.busy ? 'pending' : 'normal';
+    $('status').textContent = state.busy
+      ? text(state.phase) + (state.phase === 'train' ? ' ' + Math.round(state.progress * 100) + '%' : '')
+      : text(state.error ? 'failed' : dirty ? 'pending' : state.result ? 'ready' : 'noResult');
+    $('progress').hidden = !state.busy;
+    $('progress').setAttribute('aria-valuenow', Math.round(state.progress * 100));
+    $('progress').firstElementChild.style.width = Math.round(state.progress * 100) + '%';
+    $('run').disabled = state.busy;
+    $('reset').disabled = state.busy;
+    $('export-open').disabled = !state.result;
+    $('workspace').setAttribute('aria-busy', state.busy);
+  }
+
+  function translate() {
+    document.documentElement.lang = state.lang ? 'zh-CN' : 'en';
+    document.title = 'EcoWatch AI | ' + text('title');
+    $('lang').textContent = state.lang ? 'EN' : '中文';
+    $('lang').setAttribute('aria-label', state.lang ? 'Switch to English' : '切换到中文');
+    $('zh-synthetic').hidden = !state.lang;
+    $('export-dialog').querySelector('.close').setAttribute('aria-label', text('close'));
+    document.querySelectorAll('[data-i18n]').forEach(element => {
+      const value = text(element.dataset.i18n);
+      if (element.tagName === 'OPTGROUP') element.label = value;
+      else element.textContent = value;
+    });
+    $('formula-content').innerHTML = indexKeys.map((key, i) => '<p><strong>' + key.toUpperCase() + '</strong> = ' +
+      formulas[i] + '</p>').join('') + '<p>' + text('formulaRange') + '</p>';
+    $('training-details').innerHTML = '<p>' + text('trainingMethod') + '</p><p>' + text('trainingLimit') + '</p>';
+    render();
+    status();
+  }
+
+  function render() {
+    if (!state.result) return;
+    let metrics = [
+      [text('baselineOA'), percent(state.result.periods[0].metrics.oa)],
+      [text('followOA'), percent(state.result.periods[1].metrics.oa)],
+      [text('trainCells'), fmt(state.result.spatial.train.length)],
+      [text('testCells'), fmt(state.result.spatial.test.length)]
+    ].map(([label, value]) => '<p><span>' + label + '</span><strong>' + value + '</strong></p>').join('');
+    if (state.prior) {
+      const scoreShift = state.result.periods.map((p, i) => numberSign((p.metrics.oa - state.prior.oa[i]) * 100));
+      const areaShift = numberSign((state.result.prediction.differing - state.prior.changed) * C.HA);
+      metrics += '<h3>' + text('priorRun') + '</h3><p><span>' + text('scoreShift') + '</span><strong>' +
+        scoreShift.join(' / ') + ' ' + text('pp') + '</strong></p><p><span>' + text('areaShift') +
+        '</span><strong>' + areaShift + ' ha</strong></p>';
+    }
+    $('run-summary').innerHTML = metrics;
+    if (state.view === 'audit') renderAudit();
+    else if (state.view === 'change') renderChange();
+    else renderExplore();
+  }
+
+  function renderExploreMap() {
+    const i = Number($('period').value);
+    const p = state.result.periods[i];
+    const layer = state.layer;
+    Viz.explore($('main-map'), p, layer, state.selected);
+    $('map-tag').textContent = 'T' + (i + 1) + ' · ' + layerTitle(layer);
+    $('main-map').setAttribute('aria-label', $('map-tag').textContent + '. ' + text('mapCanvas'));
+    let key;
+    if (layer === 'class' || layer === 'reference') key = legend(classItems());
+    else if (layer === 'rgb' || layer === 'false') key = legend([[text(layer === 'rgb' ? 'rgbLegend' : 'falseLegend')]]);
+    else if (indexKeys.includes(layer)) key = gradient(Viz.shades[layer], '−1', '+1', layerTitle(layer));
+    else key = gradient(Viz.shades.band, '0', '0.85', text('reflectance'));
+    $('main-legend').innerHTML = key;
+    if (!state.selected) {
+      $('inspect').textContent = text('inspectHelp');
+      return;
+    }
+    const { x, y } = state.selected;
+    const cell = y * C.W + x, offset = cell * C.FEATURES, names = classes();
+    const details = indexKeys.map((id, k) => id.toUpperCase() + ' ' + fmt(p.features[offset + 5 + k], 2));
+    if (/^b[0-4]$/.test(layer)) details.unshift(layerTitle(layer) + ' ' + fmt(p.features[offset + Number(layer[1])], 3));
+    $('inspect').textContent = text('pixel') + ' (' + x + ', ' + y + ') · ' + text('model') + ' ' + names[p.labels[cell]] +
+      ' · ' + text('vote') + ' ' + percent(p.confidence[cell]) + ' · ' + text('reference') + ' ' + names[p.truth[cell]] + ' · ' + details.join(' · ');
+  }
+
+  function renderExplore() {
+    document.querySelectorAll('[data-layer]').forEach(button => button.setAttribute('aria-pressed', button.dataset.layer === state.layer));
+    $('layer').value = ['class', 'rgb', 'false'].includes(state.layer) ? '' : state.layer;
+    renderExploreMap();
+    const p = state.result.periods[Number($('period').value)];
+    const stats = p.stats, max = Math.max(...stats.counts, 1);
+    $('area-bars').innerHTML = classItems().map(([name, color], c) => '<div class="area-row"><span>' + name +
+      '</span><span class="area-track" aria-hidden="true"><i style="width:' + (100 * stats.counts[c] / max) + '%;background:' +
+      color + '"></i></span><b>' + fmt(stats.counts[c] * C.HA, 1) + '</b></div>').join('');
+    const index = indexKeys.indexOf($('hist-index').value.toLowerCase());
+    Viz.histogram($('histogram'), stats.hist[index], fmt);
+    $('histogram').setAttribute('aria-label', $('hist-index').value + ' · ' + text('distTitle') + ' · ' + text('mean') + ' ' + fmt(stats.means[index], 3));
+    $('hist-formula').textContent = formulas[index] + ' · ' + text('mean') + ' ' + fmt(stats.means[index], 3);
+    Viz.spectra($('spectra'), stats.spectra, ['blue', 'green', 'red', 'NIR', 'SWIR'].map(text), fmt);
+    $('spectra').setAttribute('aria-label', text('spectraSub'));
+    $('spectra-legend').innerHTML = legend(classItems());
+  }
+
+  function auditTable(metrics, allPeriods) {
+    const header = [text('className'), text('precision'), text('recall'), text('f1'), text('support')];
+    if (allPeriods) header.push(text('p1') + ' · F1', text('p2') + ' · F1');
+    return table(header, metrics.rows.map((row, i) => {
+      const result = [classLabel(classes()[i], i), percent(row.precision), percent(row.recall), percent(row.f1), fmt(row.support)];
+      if (allPeriods) result.push(...allPeriods.map(p => percent(p.metrics.rows[i].f1)));
+      return result;
+    }));
+  }
+
+  function renderAudit() {
+    const i = Number($('audit-period').value);
+    const p = state.result.periods[i], m = p.metrics;
+    $('metrics').innerHTML = [
+      stat(text('oa'), percent(m.oa), fmt(m.total) + ' ' + text('cellsTest')),
+      stat(text('macroP'), percent(m.precision), text(i ? 'p2' : 'p1')),
+      stat(text('macroR'), percent(m.recall), text(i ? 'p2' : 'p1')),
+      stat(text('macroF'), percent(m.f1), text(i ? 'p2' : 'p1'))
+    ].join('');
+    $('confusion').innerHTML = matrix(m.confusion, '↘', 'count');
+    $('class-metrics').innerHTML = auditTable(m, state.result.periods);
+    const layer = $('diag').value, flags = Viz.flags;
+    $('diag-note').textContent = text(layer + 'Note');
+    $('audit-tag').textContent = 'T' + (i + 1) + ' · ' + text(layer);
+    $('audit-map').setAttribute('aria-label', $('audit-tag').textContent);
+    Viz.audit($('audit-map'), p, state.result.spatial, layer);
+    const items = layer === 'split'
+      ? [[text('testRole'), flags.test], [text('bufferRole'), flags.buffer], [text('sampleRole'), flags.train], [text('poolRole'), flags.pool]]
+      : [[text('incorrect'), flags.incorrect], [text('correct'), flags.correct], [text('outsideTest'), flags.muted]];
+    $('audit-legend').innerHTML = layer === 'confidence' ? gradient(Viz.shades.confidence, '0%', '100%') : legend(items);
+  }
+
+  function changeRows(data) {
+    return [
+      [text('changeArea'), ha(data.differing)], [text('urbanExtent'), ha(data.urban)],
+      [text('waterGain'), ha(data.waterGain)], [text('waterLoss'), ha(data.waterLoss)],
+      [text('waterNet'), numberSign((data.waterGain - data.waterLoss) * C.HA) + ' ha'],
+      [text('greenGain'), ha(data.greenGain)], [text('greenLoss'), ha(data.greenLoss)],
+      [text('meanDelta'), numberSign(data.meanDelta, 3)], [text('hotspots'), ha(data.hotspots)]
+    ];
+  }
+
+  function renderChange() {
+    const source = $('source').value, layer = $('overlay').value, data = state.result[source];
+    const [a, b] = state.result.periods;
+    const flags = Viz.flags;
+    $('change-source-note').textContent = text(source === 'prediction' ? 'modelSourceNote' : 'referenceSourceNote');
+    $('change-metrics').innerHTML = [
+      stat(text('changeArea'), ha(data.differing), percent(data.differing / C.SIZE) + ' · ' + text(source === 'prediction' ? 'modelSource' : 'reference')),
+      stat(text('urbanExtent'), ha(data.urban), 'T1 → T2'),
+      stat(text('waterNet'), numberSign((data.waterGain - data.waterLoss) * C.HA) + ' ha', 'T1 → T2'),
+      stat(text('meanDelta'), numberSign(data.meanDelta, 3), 'NDVI T2 − T1')
+    ].join('');
+    Viz.change($('map-a'), a, data, 'class', source);
+    Viz.change($('map-b'), b, data, layer, source);
+    $('map-a').setAttribute('aria-label', text('p1') + ' · ' + text('class'));
+    $('change-tag').textContent = 'T2 · ' + text(layer === 'hot' ? 'hotspots' : layer === 'urban' ? 'urbanExtent' : layer === 'water' ? 'waterChange' : layer);
+    $('map-b').setAttribute('aria-label', $('change-tag').textContent);
+    const overlayItems = {
+      changed: [[text('changeArea'), flags.change]],
+      urban: [[text('urbanExtent'), flags.urban]],
+      water: [[text('waterGain'), flags.waterGain], [text('waterLoss'), flags.waterLoss]],
+      hot: [[text('hotspot'), flags.hot]]
+    };
+    const key = layer === 'delta' ? gradient(Viz.shades.delta, '≤ −0.5', '≥ +0.5') :
+      layer === 'class' ? legend(classItems()) : legend(overlayItems[layer]);
+    $('change-legends').innerHTML = '<div class="compare-key"><strong>T1</strong><div class="legend">' + legend(classItems()) +
+      '</div></div><div class="compare-key"><strong>T2</strong><div class="legend">' + key + '</div></div>';
+    $('transition').innerHTML = matrix(data.transitions, 'T1 ↘ T2', 'area');
+    $('change-table').innerHTML = table([text('changeSummary'), 'T2 − T1'], changeRows(data));
+  }
+
+  function setView() {
+    const key = window.location.hash.slice(1);
+    state.view = ['explore', 'audit', 'change'].includes(key) ? key : 'explore';
+    document.querySelectorAll('[data-tab]').forEach(link => {
+      const active = link.dataset.tab === state.view;
+      $('view-' + link.dataset.tab).hidden = !active;
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    render();
+  }
+
+  function runInWorker(cfg, onProgress) {
+    return new Promise((resolve, reject) => {
+      const job = 'onmessage = event => { try { const result = EcoCore.run(event.data, (phase, value) => postMessage({phase, value})); postMessage({result}); } catch (error) { postMessage({error: error.message}); } };';
+      const url = URL.createObjectURL(new Blob([$('core-source').textContent, '\n', job], { type: 'text/javascript' }));
+      let worker;
+      try { worker = new Worker(url); }
+      catch (error) { URL.revokeObjectURL(url); reject(error); return; }
+      function finish() { worker.terminate(); URL.revokeObjectURL(url); }
+      worker.onerror = event => { event.preventDefault(); finish(); reject(new Error(event.message)); };
+      worker.onmessage = ({ data }) => {
+        if (data.phase) onProgress(data.phase, data.value);
+        else {
+          finish();
+          if (data.error) reject(new Error(data.error));
+          else resolve(data.result);
+        }
+      };
+      worker.postMessage(cfg);
+    });
+  }
+
+  async function analyze() {
+    if (state.busy) return;
+    const cfg = pendingSettings();
+    state.busy = true;
+    state.error = false;
+    const update = (phase, value) => { state.phase = phase; state.progress = value; status(); };
+    update('simulate', 0);
+    try {
+      let result;
+      try { result = await runInWorker(cfg, update); }
+      catch {
+        await new Promise(resolve => setTimeout(resolve, 30));
+        result = C.run(cfg, update);
+      }
+      state.prior = state.result ? {
+        oa: state.result.periods.map(p => p.metrics.oa),
+        changed: state.result.prediction.differing
+      } : null;
+      state.result = result;
+      render();
+    } catch (error) {
+      state.error = true;
+      console.error(error);
+    } finally {
+      state.busy = false;
+      status();
+    }
+  }
+
+  function inspect(x, y) {
+    if (!state.result) return;
+    state.selected = { x: Math.max(0, Math.min(C.W - 1, x)), y: Math.max(0, Math.min(C.H - 1, y)) };
+    renderExploreMap();
+  }
+
+  controls('scenario-controls', scenarioKeys);
+  controls('forest-controls', forestKeys);
+  inputs.forEach(key => $('setting-' + key).addEventListener('input', status));
+  $('run').addEventListener('click', analyze);
+  $('reset').addEventListener('click', () => {
+    inputs.forEach(key => { $('setting-' + key).value = C.DEFAULTS[key]; });
+    status();
+  });
+  $('settings-jump').addEventListener('click', () => {
+    $('setting-urban').focus({ preventScroll: true });
+    document.querySelector('.control-card').scrollIntoView({ block: 'start' });
+  });
+  $('lang').addEventListener('click', () => { state.lang = 1 - state.lang; translate(); });
+  window.addEventListener('hashchange', setView);
+  document.querySelectorAll('[data-layer]').forEach(button => button.addEventListener('click', () => {
+    state.layer = button.dataset.layer;
+    render();
+  }));
+  $('layer').addEventListener('change', event => {
+    state.layer = event.target.value || 'rgb';
+    if (indexKeys.includes(state.layer)) $('hist-index').value = state.layer.toUpperCase();
+    render();
+  });
+  $('hist-index').addEventListener('change', () => {
+    state.layer = $('hist-index').value.toLowerCase();
+    render();
+  });
+  ['period', 'audit-period', 'diag', 'source', 'overlay'].forEach(id => $(id).addEventListener('change', render));
+  $('main-map').addEventListener('click', event => {
+    const bbox = event.currentTarget.getBoundingClientRect();
+    inspect(Math.floor((event.clientX - bbox.left) * C.W / bbox.width), Math.floor((event.clientY - bbox.top) * C.H / bbox.height));
+  });
+  $('main-map').addEventListener('keydown', event => {
+    const deltas = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (event.key === 'Escape') { state.selected = null; if (state.result) renderExploreMap(); return; }
+    if (!deltas[event.key]) return;
+    event.preventDefault();
+    const { x, y } = state.selected || { x: Math.floor(C.W / 2), y: Math.floor(C.H / 2) };
+    const [dx, dy] = deltas[event.key];
+    inspect(x + dx, y + dy);
+  });
+  $('export-open').addEventListener('click', () => {
+    $('export-status').textContent = '';
+    $('export-dialog').showModal();
+  });
+  for (const id of ['csv', 'report', 'png']) {
+    $(id).addEventListener('click', () => {
+      if (!state.result) return;
+      try {
+        const data = state.result, source = $('source').value;
+        const vocabulary = { text, classes, fmt, percent, ha, table, matrix, auditTable, changeRows, lang: document.documentElement.lang };
+        if (id === 'csv') EcoExport.csv(data);
+        else if (id === 'report') EcoExport.report(data, source, vocabulary);
+        else {
+          const panes = state.view === 'explore'
+            ? [[$('main-map'), $('map-tag').textContent, $('main-legend')]]
+            : state.view === 'audit'
+              ? [[$('audit-map'), $('audit-tag').textContent, $('audit-legend')]]
+              : [[$('map-a'), text('p1') + ' · ' + $('source').selectedOptions[0].textContent, $('change-legends').children[0].lastElementChild],
+                [$('map-b'), $('change-tag').textContent, $('change-legends').children[1].lastElementChild]];
+          EcoExport.png(panes);
+        }
+        $('export-status').textContent = text('downloaded');
+      } catch (error) {
+        $('export-status').textContent = text('exportFailed');
+        console.error(error);
+      }
+    });
+  }
+  translate();
+  setView();
+  analyze();
+})();
+
+</script>
+</body>
+</html>
